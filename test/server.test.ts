@@ -136,13 +136,14 @@ describe("tools", () => {
 
 describe("record cache isolation", () => {
   it("get_record does not alter the cached record used by get_snippet_code", async () => {
-    fs.renameSync(path.join(REPO, "library/by-app/Acme Health/snippets/040-acme-plus-button-pop/source.swift"), path.join(dir, "moved.swift"));
+    const src = path.join(REPO, "library/by-app/Acme Health/snippets/040-acme-plus-button-pop/source.swift");
+    fs.renameSync(src, src + ".hidden");
     try {
       await call("get_record", { id: "snippets/040" });
       const r = await call("get_snippet_code", { id: "snippets/040" });
       expect(r.text).toContain("// full code");
     } finally {
-      fs.renameSync(path.join(dir, "moved.swift"), path.join(REPO, "library/by-app/Acme Health/snippets/040-acme-plus-button-pop/source.swift"));
+      fs.renameSync(src + ".hidden", src);
     }
   });
 });
