@@ -38,6 +38,8 @@ await step("get_app", { name: "bevel" }, (_r, t) => t.includes("# Bevel"));
 await step("list_apps", { category: "Finance", limit: 5 }, (_r, t) => /of \d+ apps/.test(t));
 await step("list_tags", {}, (_r, t) => t.includes("# Interaction tags"));
 await step("open_ui_guide", {}, (_r, t) => t.includes("# Open UI for agents"));
+await step("get_image", { id: "snippets/169" }, (r) => r.content.some((c) => c.type === "image" && c.mimeType === "image/jpeg"));
+await step("get_record", { id: "snippets/169" }, (_r, t) => t.length < 15000 && t.includes("get_snippet_code"));
 await step("get_image", { id: "storyboards/067", index: 2 }, (r) => r.content.some((c) => c.type === "image"));
 
 await client.close();

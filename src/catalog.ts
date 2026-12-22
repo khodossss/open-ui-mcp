@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { Config } from "./config.js";
 import { loadDenylist, type Denylist } from "./denylist.js";
-import type { Source } from "./source.js";
+import { writeFileAtomic, type Source } from "./source.js";
 
 export const SECTIONS = ["shots", "snippets", "motion", "storyboards", "appsites"] as const;
 export type Section = (typeof SECTIONS)[number];
@@ -80,6 +80,9 @@ export function buildCatalog(
   const apps = Object.fromEntries(Object.entries(guides.apps ?? {}).filter(([name]) => !deniedApps.has(lc(name))));
   return { entries, byKey: new Map(entries.map((e) => [e.key, e])), apps, images: guides.images ?? {}, stale };
 }
+
+/** After a stale build, try upstream again this soon instead of waiting the full TTL. */
+const STALE_RETRY_MS = 5 * 60 * 1000;
 
 const NOISE = ["Embed", "Embed Visible", "Shot Player", "player.style"];
 
@@ -228,25 +231,25 @@ export class CatalogStore {
       const guides = await this.source.text("guides/index.json");
       const parsed: Partial<Record<Section, unknown[]>> = {};
       let stale = guides.stale;
-      await fs.mkdir(path.join(this.dir, "records"), { recursive: true });
-      for (const section of SECTIONS) {
+            for (const section of SECTIONS) {
         const t = await this.source.text(`library/index/${section}.json`);
         stale ||= t.stale;
         const recs = JSON.parse(t.data) as { id: string }[];
         parsed[section] = recs;
         const cleaned = Object.fromEntries(recs.map((r) => [String(r.id), cleanRecord(r)]));
-        await fs.writeFile(path.join(this.dir, "records", `${section}.json`), JSON.stringify(cleaned));
+        await writeFileAtomic(path.join(this.dir, "records", `${section}.json`), JSON.stringify(cleaned));
       }
       const cat = buildCatalog(parsed, JSON.parse(guides.data) as GuidesIndex, this.deny, stale);
-      const builtAt = Date.now();
-      const out: DiskCatalog = { builtAt, stale, entries: cat.entries, apps: cat.apps, images: cat.images };
-      await fs.writeFile(file, JSON.stringify(out));
       this.sections.clear();
+      if (stale) return this.keepStale(cat);
+      const builtAt = Date.now();
+      const out: DiskCatalog = { builtAt, stale: false, entries: cat.entries, apps: cat.apps, images: cat.images };
+      await writeFileAtomic(file, JSON.stringify(out));
       return this.keep(cat, builtAt);
     } catch (e) {
       const fallback = this.cat ?? (disk ? fromDisk(disk) : undefined);
       if (!fallback) throw e;
-      return this.keep({ ...fallback, stale: true }, Date.now());
+      return this.keepStale({ ...fallback, stale: true });
     }
   }
 
@@ -254,6 +257,11 @@ export class CatalogStore {
     this.cat = cat;
     this.loadedAt = at;
     return cat;
+  }
+
+  /** Keep a stale catalog in memory only, and retry upstream after STALE_RETRY_MS. */
+  private keepStale(cat: Catalog): Catalog {
+    return this.keep(cat, Date.now() - this.cfg.ttlMs + Math.min(STALE_RETRY_MS, this.cfg.ttlMs));
   }
 }
 

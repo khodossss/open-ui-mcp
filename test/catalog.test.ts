@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -112,5 +112,47 @@ describe("CatalogStore", () => {
     const rec = await store.record("snippets/040");
     expect(rec.fields.Pro).toBe("import SwiftUI\n// full code");
     expect(await store.record("shots/7777")).toBeNull();
+  });
+});
+
+describe("CatalogStore with stale upstream data", () => {
+  let dir: string;
+  beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), "openui-stale-"))));
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const cfg = (): Config => ({
+    source: { kind: "remote", rawBase: "https://raw.example/" },
+    links: { rawBase: "r/", blobBase: "b/" },
+    cacheDir: dir,
+    ttlMs: 24 * 3600 * 1000,
+  });
+  const fake = (stale: boolean) =>
+    ({
+      cacheId: "test",
+      text: async (p: string) => ({ data: fs.readFileSync(path.join(REPO, p), "utf8"), stale }),
+    }) as unknown as Source;
+
+  it("does not persist a catalog built from stale data, so the next process retries upstream", async () => {
+    const first = await new CatalogStore(fake(true), cfg(), { entries: [], apps: [] }).get();
+    expect(first.stale).toBe(true);
+    const second = await new CatalogStore(fake(false), cfg(), { entries: [], apps: [] }).get();
+    expect(second.stale).toBe(false);
+  });
+
+  it("retries within minutes, not after the full TTL, in the same process", async () => {
+    let stale = true;
+    const src = {
+      cacheId: "test",
+      text: async (p: string) => ({ data: fs.readFileSync(path.join(REPO, p), "utf8"), stale }),
+    } as unknown as Source;
+    const store = new CatalogStore(src, cfg(), { entries: [], apps: [] });
+    expect((await store.get()).stale).toBe(true);
+    stale = false;
+    vi.useFakeTimers({ now: Date.now() + 6 * 60 * 1000 });
+    try {
+      expect((await store.get()).stale).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

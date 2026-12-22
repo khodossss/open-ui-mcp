@@ -101,8 +101,20 @@ describe("tools", () => {
 
   it("get_record returns the cleaned upstream record", async () => {
     const r = await call("get_record", { id: "snippets/40" });
-    expect(r.text).toContain('"Pro": "import SwiftUI\\n// full code"');
+    expect(r.text).toContain('"Short Description": "Pressing swells the plus button."');
     expect(r.text).not.toContain('"Embed"');
+  });
+
+  it("get_record points to get_snippet_code instead of repeating the source three times", async () => {
+    const r = await call("get_record", { id: "snippets/040" });
+    expect(r.text).not.toContain("// full code");
+    expect(r.text).not.toContain("with PRO");
+    for (const k of ["Code", "Pro", "Free"]) expect(r.text).toContain(`"${k}": "(Swift source: get_snippet_code(\\"snippets/040\\"))"`);
+  });
+
+  it("get_image labels the type from the bytes, not the extension", async () => {
+    const r = await call("get_image", { id: "snippets/040" });
+    expect(r.content.find((c) => c.type === "image")!.mimeType).toBe("image/jpeg");
   });
 
   it("get_snippet_code returns the full Swift source", async () => {
@@ -119,5 +131,18 @@ describe("tools", () => {
     expect(Buffer.from(img.data!, "base64").subarray(1, 4).toString()).toBe("PNG");
     expect(r.text).toContain("Poster notes");
     expect((await call("get_image", { id: "shots/2202", index: 5 })).isError).toBe(true);
+  });
+});
+
+describe("record cache isolation", () => {
+  it("get_record does not alter the cached record used by get_snippet_code", async () => {
+    fs.renameSync(path.join(REPO, "library/by-app/Acme Health/snippets/040-acme-plus-button-pop/source.swift"), path.join(dir, "moved.swift"));
+    try {
+      await call("get_record", { id: "snippets/040" });
+      const r = await call("get_snippet_code", { id: "snippets/040" });
+      expect(r.text).toContain("// full code");
+    } finally {
+      fs.renameSync(path.join(dir, "moved.swift"), path.join(REPO, "library/by-app/Acme Health/snippets/040-acme-plus-button-pop/source.swift"));
+    }
   });
 });

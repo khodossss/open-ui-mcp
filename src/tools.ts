@@ -31,6 +31,16 @@ const IMAGE_TYPES: Record<string, string> = {
   ".webp": "image/webp",
 };
 
+/** Media type from the file's first bytes; upstream has JPEG files named .png. */
+export function sniffImageType(b: Buffer): string | null {
+  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length >= 6 && /^GIF8[79]a$/.test(b.subarray(0, 6).toString("latin1"))) return "image/gif";
+  if (b.length >= 12 && b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP")
+    return "image/webp";
+  return null;
+}
+
 const text = (t: string, stale = false): ToolResult => ({ content: [{ type: "text", text: stale ? t + STALE_NOTE : t }] });
 
 async function readGuide(ctx: Ctx, repoPath: string): Promise<{ md: string; stale: boolean }> {
@@ -146,7 +156,14 @@ export async function getRecord(ctx: Ctx, id: string): Promise<ToolResult> {
   const { cat, e } = await entryFor(ctx, id);
   const rec = await ctx.store.record(e.key);
   if (!rec) throw new ToolError(`No record for ${e.key} in library/index/${e.section}.json.`);
-  const json = JSON.stringify(rec, null, 2);
+  let out = rec;
+  if (e.section === "snippets" && rec.fields) {
+    const pointer = `(Swift source: get_snippet_code("${e.key}"))`;
+    const fields = { ...rec.fields };
+    for (const k of ["Code", "Pro", "Free"]) if (k in fields) fields[k] = pointer;
+    out = { ...rec, fields };
+  }
+  const json = JSON.stringify(out, null, 2);
   return text(
     `Record ${e.key} from library/index/${e.section}.json (media paths are relative to library/):\n\n\`\`\`json\n${json}\n\`\`\``,
     cat.stale,
@@ -190,9 +207,11 @@ export async function getImage(ctx: Ctx, id: string, index = 0): Promise<ToolRes
   if (index < 0 || index >= list.length) throw new ToolError(`${e.key} has ${list.length} image(s): index 0–${list.length - 1}.`);
   const file = list[index];
   const url = repoUrl(file, ctx.cfg.links);
-  const mime = IMAGE_TYPES[path.posix.extname(file).toLowerCase()];
-  if (!mime) throw new ToolError(`Image ${index} of ${e.key} is not a raster image; open it at ${url}`);
+  if (!IMAGE_TYPES[path.posix.extname(file).toLowerCase()])
+    throw new ToolError(`Image ${index} of ${e.key} is not a raster image; open it at ${url}`);
   const f = await ctx.source.bytes(file);
+  const mime = sniffImageType(f.data);
+  if (!mime) throw new ToolError(`Image ${index} of ${e.key} is not a PNG, JPEG, GIF or WebP file; open it at ${url}`);
   if (f.data.length > MAX_IMAGE_BYTES) throw new ToolError(`Image ${index} of ${e.key} is larger than 5 MB; open it at ${url}`);
   let notes = "";
   const notesPath = cat.images[file.replace(/^library\//, "")];

@@ -90,3 +90,40 @@ describe("Source (local)", () => {
     await expect(s.text("guides/missing.md")).rejects.toThrow(/Not found in Open UI/);
   });
 });
+
+describe("Source body failures", () => {
+  const broken = () =>
+    new Response(new ReadableStream({ start: (c) => c.error(new Error("terminated")) }), { status: 200, headers: { etag: '"v2"' } });
+
+  it("serves stale cache when the body fails mid-download", async () => {
+    await new Source(cfg(0), (async () => ok("hello")) as unknown as typeof fetch).text("AI.md");
+    expect(await new Source(cfg(0), (async () => broken()) as unknown as typeof fetch).text("AI.md")).toEqual({
+      data: "hello",
+      stale: true,
+    });
+  });
+
+  it("names the URL when the body fails and nothing is cached", async () => {
+    await expect(new Source(cfg(), (async () => broken()) as unknown as typeof fetch).text("AI.md")).rejects.toThrow(
+      RAW + "AI.md",
+    );
+  });
+});
+
+describe("writeFileAtomic", () => {
+  it("retries a rename refused by Windows and leaves no temp files", async () => {
+    const { writeFileAtomic } = await import("../src/source.js");
+    const fsp = await import("node:fs/promises");
+    const real = fsp.default.rename;
+    let calls = 0;
+    const spy = vi.spyOn(fsp.default, "rename").mockImplementation(async (a, b) => {
+      if (calls++ === 0) throw Object.assign(new Error("busy"), { code: "EPERM" });
+      return real(a, b);
+    });
+    const f = path.join(dir, "sub", "x.json");
+    await writeFileAtomic(f, "data");
+    spy.mockRestore();
+    expect(fs.readFileSync(f, "utf8")).toBe("data");
+    expect(fs.readdirSync(path.dirname(f))).toEqual(["x.json"]);
+  });
+});

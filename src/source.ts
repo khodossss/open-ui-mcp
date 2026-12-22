@@ -76,28 +76,25 @@ export class Source {
     if (cached && Date.now() - cached.meta.fetchedAt < this.cfg.ttlMs) return { data: cached.data, stale: false };
 
     let res: Response;
+    let data: Buffer;
     try {
       const headers: Record<string, string> = {};
       if (cached?.meta.etag) headers["If-None-Match"] = cached.meta.etag;
       res = await this.fetchImpl(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      if (res.status === 304 && cached) {
+        await writeMeta(metaFile, { etag: cached.meta.etag, fetchedAt: Date.now() });
+        return { data: cached.data, stale: false };
+      }
+      if (res.status === 404) throw new SourceError(`Not found in Open UI: ${url}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = Buffer.from(await res.arrayBuffer());
     } catch (e) {
+      if (e instanceof SourceError) throw e;
       if (cached) return { data: cached.data, stale: true };
       throw new SourceError(`Cannot reach Open UI at ${url}: ${(e as Error).message}`);
     }
 
-    if (res.status === 304 && cached) {
-      await writeMeta(metaFile, { etag: cached.meta.etag, fetchedAt: Date.now() });
-      return { data: cached.data, stale: false };
-    }
-    if (res.status === 404) throw new SourceError(`Not found in Open UI: ${url}`);
-    if (!res.ok) {
-      if (cached) return { data: cached.data, stale: true };
-      throw new SourceError(`Open UI returned HTTP ${res.status} for ${url}`);
-    }
-
-    const data = Buffer.from(await res.arrayBuffer());
-    await fs.mkdir(path.dirname(file), { recursive: true });
-    await fs.writeFile(file, data);
+    await writeFileAtomic(file, data);
     await writeMeta(metaFile, { etag: res.headers.get("etag") ?? undefined, fetchedAt: Date.now() });
     return { data, stale: false };
   }
@@ -113,6 +110,25 @@ async function readCache(file: string, metaFile: string): Promise<{ data: Buffer
 }
 
 async function writeMeta(metaFile: string, meta: Meta): Promise<void> {
-  await fs.mkdir(path.dirname(metaFile), { recursive: true });
-  await fs.writeFile(metaFile, JSON.stringify(meta));
+  await writeFileAtomic(metaFile, JSON.stringify(meta));
+}
+
+/** Write via a temp file and rename, so a killed process or a parallel reader never sees a partial file. */
+export async function writeFileAtomic(file: string, data: string | Buffer): Promise<void> {
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
+  await fs.writeFile(tmp, data);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await fs.rename(tmp, file);
+      return;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (attempt >= 5 || (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES")) {
+        await fs.rm(tmp, { force: true });
+        throw e;
+      }
+      await new Promise((r) => setTimeout(r, 50 * (attempt + 1)));
+    }
+  }
 }
