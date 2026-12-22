@@ -2,13 +2,14 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const cache = fs.mkdtempSync(path.join(os.tmpdir(), "openui-smoke-"));
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [new URL("../dist/cli.js", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")],
+  args: [fileURLToPath(new URL("../dist/cli.js", import.meta.url))],
   env: { ...process.env, OPEN_UI_CACHE_DIR: cache },
 });
 const client = new Client({ name: "smoke", version: "0" });

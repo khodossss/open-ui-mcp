@@ -38,6 +38,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
+    "handshake": "node scripts/handshake.mjs",
     "sync-version": "node scripts/sync-version.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },

@@ -1,0 +1,15 @@
+{
+  "name": "open-ui",
+  "owner": {
+    "name": "khodossss"
+  },
+  "description": "Open UI for AI agents: MCP server and skill over 21ar/open-ui.",
+  "plugins": [
+    {
+      "name": "open-ui",
+      "source": "./plugin",
+      "description": "Open UI for agents: search 2,500+ recorded UI interactions from 500+ apps (21ar/open-ui), read their DESIGN.md guides, frames and Swift snippets, and adapt them to your project.",
+      "version": "0.1.0"
+    }
+  ]
+}

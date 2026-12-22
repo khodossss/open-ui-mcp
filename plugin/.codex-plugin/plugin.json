@@ -1,0 +1,20 @@
+{
+  "name": "open-ui",
+  "version": "0.1.0",
+  "description": "Open UI for agents: search 2,500+ recorded UI interactions from 500+ apps (21ar/open-ui), read their DESIGN.md guides, frames and Swift snippets, and adapt them to your project.",
+  "author": {
+    "name": "khodossss",
+    "url": "https://github.com/khodossss"
+  },
+  "repository": "https://github.com/khodossss/open-ui-mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ui",
+    "interaction-design",
+    "animation",
+    "mcp",
+    "open-ui"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

@@ -1,0 +1,84 @@
+# open-ui-mcp
+
+**Open UI for AI agents.** An MCP server and an agent skill for [Open UI](https://github.com/21ar/open-ui), a library of 2,500+ recorded UI interactions from 500+ apps. Your agent searches it, reads the `DESIGN.md` guides, looks at the frames, reads Swift snippets, and adapts the pattern to your project's own components and design tokens.
+
+Everything is served live from [21ar/open-ui](https://github.com/21ar/open-ui): this package contains no Open UI data. See [NOTICE](NOTICE).
+
+## Install
+
+**Claude Code** (plugin: MCP server + `open-ui` skill)
+
+```
+claude plugin marketplace add khodossss/open-ui-mcp
+claude plugin install open-ui@open-ui
+```
+
+**Codex**
+
+```
+codex plugin marketplace add khodossss/open-ui-mcp
+codex plugin add open-ui@open-ui
+```
+
+**Any MCP client** (Cursor, Windsurf, VS Code, Claude Desktop, …): add a stdio server.
+
+```json
+{
+  "mcpServers": {
+    "open-ui": { "command": "npx", "args": ["-y", "open-ui-mcp"] }
+  }
+}
+```
+
+Without the plugin, give the agent the skill text from [`plugin/skills/open-ui/SKILL.md`](plugin/skills/open-ui/SKILL.md), or let it call `open_ui_guide`. Requires Node.js 20 or newer.
+
+## Try it
+
+> Use Open UI to design the swipe picker I'm working on. Find two relevant examples, study their guides and frames, identify the trigger, what stays anchored and how the transition settles, then adapt them to my components and tokens. Test touch, keyboard and reduced motion, and link the examples you used.
+
+## Tools
+
+| Tool | What it returns (from upstream) |
+|---|---|
+| `open_ui_guide` | `AI.md`, the agent manual |
+| `search` | Entries matching words, `section`, `tags`, `app`, `category` |
+| `list_apps` | Rows of `APPS.md`, filtered and paged |
+| `list_tags` | `browse/tags.md`, the interaction tags with counts |
+| `get_app` | An app's `DESIGN.md` guide |
+| `get_entry` | An entry's `DESIGN.md` guide, plus image indices, video link and record pointer |
+| `get_record` | The entry's record from `library/index`, without player HTML |
+| `get_snippet_code` | A snippet's full Swift source |
+| `get_image` | A poster or storyboard frame as an image, with its image notes |
+
+Entry ids are the section and ID together, as upstream uses them: `shots/2202`, `snippets/040`, `storyboards/067`. Missing leading zeros are tolerated.
+
+## How it works
+
+- The first call downloads the upstream indexes (about 26 MB), builds a compact catalog and caches it; later calls answer from the cache. Guides and images are fetched on demand and cached too.
+- Cached files are revalidated with ETags after 24 hours. If GitHub is unreachable, cached data is served and the answer says so.
+- Media comes only from the upstream repository, never from third-party CDNs listed in the records.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OPEN_UI_SOURCE` | `https://raw.githubusercontent.com/21ar/open-ui/main/` | Another raw base URL (a fork or a pinned commit), or a path to a local checkout |
+| `OPEN_UI_CACHE_DIR` | OS cache dir (`%LOCALAPPDATA%\open-ui-mcp\Cache`, `~/Library/Caches/open-ui-mcp`, `~/.cache/open-ui-mcp`) | Where downloads and the catalog are kept |
+| `OPEN_UI_TTL_HOURS` | `24` | How long cached files count as fresh |
+
+## Development
+
+```
+npm install
+npm test            # unit + integration tests on synthetic fixtures
+npm run build
+npm run smoke       # live check against the real upstream repository
+```
+
+Release: bump `version` in `package.json`, run `npm run sync-version` (plugin manifests, marketplace and the `.mcp.json` pin follow it), then `npm publish`.
+
+## Content and removal requests
+
+Open UI content and the apps shown in it belong to their owners; the upstream repository states no license, and this project is not affiliated with Open UI or any app in it. Rights holders can ask for an entry or app to be removed by [opening an issue](https://github.com/khodossss/open-ui-mcp/issues); removals go into [`denylist.json`](denylist.json) and ship in the next release.
+
+## License
+
+Apache-2.0 for this project's code and text. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

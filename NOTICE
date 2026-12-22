@@ -1,0 +1,27 @@
+open-ui-mcp
+===========
+
+Copyright 2026 Alexander Khodos. Licensed under the Apache License, Version 2.0
+(see LICENSE). The license covers this project's own code and text only.
+
+Open UI content
+---------------
+
+This project contains no Open UI data or media. At runtime the server downloads
+files from the public repository https://github.com/21ar/open-ui (indexes,
+DESIGN.md guides, records, images and Swift snippets) and passes them to the
+agent as they are, with relative links made absolute.
+
+That content, and the apps, products and trademarks shown in it, belong to their
+respective owners. The upstream repository states no license; this project is not
+affiliated with or endorsed by Open UI or by any app shown in it.
+
+The skill text in plugin/skills/open-ui/SKILL.md is adapted from upstream AI.md.
+
+Removal requests
+----------------
+
+If you hold rights to an entry or an app and want it removed from what this
+server returns, open an issue at https://github.com/khodossss/open-ui-mcp/issues.
+Removed entries and apps are listed in denylist.json and take effect in the next
+release.

@@ -1,0 +1,20 @@
+{
+  "name": "open-ui",
+  "interface": {
+    "displayName": "Open UI"
+  },
+  "plugins": [
+    {
+      "name": "open-ui",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
