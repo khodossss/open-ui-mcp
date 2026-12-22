@@ -1,0 +1,53 @@
+{
+  "name": "open-ui-mcp",
+  "version": "0.1.0",
+  "description": "MCP server and agent skill for Open UI (21ar/open-ui): search 2,700+ recorded UI interactions and read their DESIGN.md guides, records, images and Swift snippets.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "open-ui",
+    "ui",
+    "interaction-design",
+    "animation",
+    "claude",
+    "agent-skill"
+  ],
+  "license": "Apache-2.0",
+  "author": "khodossss (https://github.com/khodossss)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khodossss/open-ui-mcp.git"
+  },
+  "homepage": "https://github.com/khodossss/open-ui-mcp#readme",
+  "bugs": "https://github.com/khodossss/open-ui-mcp/issues",
+  "type": "module",
+  "bin": {
+    "open-ui-mcp": "dist/cli.js"
+  },
+  "main": "dist/server.js",
+  "files": [
+    "dist",
+    "denylist.json",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "sync-version": "node scripts/sync-version.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
