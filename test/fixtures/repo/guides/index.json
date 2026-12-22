@@ -1,0 +1,18 @@
+{
+  "apps": {
+    "Acme Health": "guides/apps/acme-health-11111111/DESIGN.md",
+    "Atlas Bank": "guides/apps/atlas-bank-22222222/DESIGN.md"
+  },
+  "entries": {
+    "shots/0016": "guides/shots/0016/DESIGN.md",
+    "shots/2202": "guides/shots/2202/DESIGN.md",
+    "shots/0099": "guides/shots/0099/DESIGN.md",
+    "snippets/040": "guides/snippets/040/DESIGN.md",
+    "motion/199": "guides/motion/199/DESIGN.md",
+    "storyboards/067": "guides/storyboards/067/DESIGN.md",
+    "appsites/100": "guides/appsites/100/DESIGN.md"
+  },
+  "images": {
+    "by-app/Acme Health/shots/2202-acme-persona-carousel/image-0.png": "guides/images/aaaa1111/DESIGN.md"
+  }
+}

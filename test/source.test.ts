@@ -24,7 +24,7 @@ const ok = (body: string, etag = '"v1"') =>
 
 describe("Source (remote)", () => {
   it("downloads once, then serves fresh cache without a request", async () => {
-    const f = vi.fn(async () => ok("hello"));
+    const f = vi.fn(async (_u: string, _i?: RequestInit) => ok("hello"));
     const s = new Source(cfg(), f as unknown as typeof fetch);
     expect((await s.text("AI.md")).data).toBe("hello");
     expect(f).toHaveBeenCalledTimes(1);
@@ -35,7 +35,7 @@ describe("Source (remote)", () => {
   });
 
   it("revalidates an expired entry with If-None-Match and reuses it on 304", async () => {
-    const f = vi.fn(async () => ok("hello"));
+    const f = vi.fn(async (_u: string, _i?: RequestInit) => ok("hello"));
     await new Source(cfg(0), f as unknown as typeof fetch).text("AI.md");
     const g = vi.fn(async (_u: string, init?: RequestInit) => {
       expect((init?.headers as Record<string, string>)["If-None-Match"]).toBe('"v1"');
@@ -69,13 +69,13 @@ describe("Source (remote)", () => {
   });
 
   it("encodes path segments with spaces", async () => {
-    const f = vi.fn(async () => ok("x"));
+    const f = vi.fn(async (_u: string, _i?: RequestInit) => ok("x"));
     await new Source(cfg(), f as unknown as typeof fetch).bytes("library/by-app/LG Electronics/a.png");
     expect(f.mock.calls[0][0]).toBe(RAW + "library/by-app/LG%20Electronics/a.png");
   });
 
   it("refuses paths that escape the repository", async () => {
-    const f = vi.fn(async () => ok("x"));
+    const f = vi.fn(async (_u: string, _i?: RequestInit) => ok("x"));
     await expect(new Source(cfg(), f as unknown as typeof fetch).text("../secret")).rejects.toBeInstanceOf(SourceError);
     expect(f).not.toHaveBeenCalled();
   });

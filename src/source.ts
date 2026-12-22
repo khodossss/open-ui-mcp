@@ -31,6 +31,8 @@ function checkPath(repoPath: string): string {
 
 /** Reads upstream Open UI files: from GitHub (with a disk cache) or from a local checkout. */
 export class Source {
+  /** Stable id of the configured source; separates caches of different sources. */
+  readonly cacheId: string;
   private readonly cacheRoot: string;
 
   constructor(
@@ -38,7 +40,8 @@ export class Source {
     private readonly fetchImpl: typeof fetch = globalThis.fetch,
   ) {
     const key = cfg.source.kind === "remote" ? cfg.source.rawBase : cfg.source.root;
-    this.cacheRoot = path.join(cfg.cacheDir, "files", createHash("sha1").update(key).digest("hex").slice(0, 12));
+    this.cacheId = createHash("sha1").update(key).digest("hex").slice(0, 12);
+    this.cacheRoot = path.join(cfg.cacheDir, "files", this.cacheId);
   }
 
   url(repoPath: string): string {
