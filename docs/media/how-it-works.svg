@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="How it works: your agent talks MCP over stdio to open-ui-mcp, which builds a cached catalog and fetches indexes, guides, records and images from 21ar/open-ui on GitHub.">
+<title>How open-ui-mcp works</title>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0B0F1A"/><stop offset="1" stop-color="#121838"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#22D3EE"/>
+  </linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M0 0 10 5 0 10z" fill="#8B98B8"/>
+  </marker>
+</defs>
+<style>
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+  .h{font-size:22px;font-weight:700;fill:#F8FAFC}
+  .s{font-size:14px;fill:#94A3B8}
+  .li{font-size:15px;fill:#CBD5E1}
+  .chip{font-size:13px;fill:#E2E8F0}
+  .lbl{font-size:13px;fill:#A5B4CF}
+  .flow{stroke-dasharray:5 7;animation:flow 1.4s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-24}}
+  @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+<rect width="1280" height="420" rx="16" fill="url(#bg)"/>
+<rect x=".5" y=".5" width="1279" height="419" rx="15.5" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/>
+
+<!-- column 1: agent -->
+<g class="sans">
+  <rect x="48" y="60" width="300" height="300" rx="18" fill="#141A2E" stroke="#2C3557" stroke-width="1.5"/>
+  <text x="76" y="104" class="h">Your agent</text>
+  <text x="76" y="128" class="s">any MCP client</text>
+  <g class="li">
+    <circle cx="82" cy="170" r="4" fill="#A78BFA"/><text x="96" y="175">Claude Code · plugin + skill</text>
+    <circle cx="82" cy="204" r="4" fill="#A78BFA"/><text x="96" y="209">Codex · plugin + skill</text>
+    <circle cx="82" cy="238" r="4" fill="#64748B"/><text x="96" y="243">Cursor, Windsurf, VS Code</text>
+    <circle cx="82" cy="272" r="4" fill="#64748B"/><text x="96" y="277">Claude Desktop, …</text>
+  </g>
+  <text x="76" y="330" class="mono" font-size="13" fill="#7DD3FC">npx -y open-ui-mcp</text>
+</g>
+
+<!-- arrow 1 -->
+<g class="sans">
+  <path class="flow" d="M358 196 H452" stroke="#8B98B8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path class="flow" d="M452 228 H358" stroke="#8B98B8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text x="405" y="180" text-anchor="middle" class="lbl">tool calls</text>
+  <text x="405" y="252" text-anchor="middle" class="lbl">guides · images</text>
+  <text x="405" y="272" text-anchor="middle" class="mono" font-size="12" fill="#64748B">MCP · stdio</text>
+</g>
+
+<!-- column 2: server -->
+<g class="sans">
+  <rect x="462" y="40" width="356" height="340" rx="18" fill="#161C36" stroke="url(#accent)" stroke-width="2"/>
+  <text x="490" y="86" class="h">open-ui-mcp</text>
+  <text x="490" y="110" class="s">this package · no Open UI data inside</text>
+  <g class="mono chip">
+    <rect x="490" y="130" width="138" height="28" rx="8" fill="#7C5CFF" fill-opacity=".2"/><text x="502" y="149">open_ui_guide</text>
+    <rect x="636" y="130" width="78" height="28" rx="8" fill="#7C5CFF" fill-opacity=".2"/><text x="648" y="149">search</text>
+    <rect x="722" y="130" width="70" height="28" rx="8" fill="#7C5CFF" fill-opacity=".2"/><text x="732" y="149">get_app</text>
+    <rect x="490" y="166" width="98" height="28" rx="8" fill="#7C5CFF" fill-opacity=".2"/><text x="502" y="185">get_entry</text>
+    <rect x="596" y="166" width="98" height="28" rx="8" fill="#7C5CFF" fill-opacity=".2"/><text x="608" y="185">get_image</text>
+    <rect x="702" y="166" width="90" height="28" rx="8" fill="#7C5CFF" fill-opacity=".2"/><text x="712" y="185">get_record</text>
+    <rect x="490" y="202" width="98" height="28" rx="8" fill="#7C5CFF" fill-opacity=".2"/><text x="502" y="221">list_apps</text>
+    <rect x="596" y="202" width="98" height="28" rx="8" fill="#7C5CFF" fill-opacity=".2"/><text x="608" y="221">list_tags</text>
+  </g>
+  <line x1="490" y1="252" x2="790" y2="252" stroke="#2C3557"/>
+  <g class="li">
+    <text x="490" y="282">◆ compact catalog, built on first call</text>
+    <text x="490" y="310">◆ local cache, ETag revalidation after 24 h</text>
+    <text x="490" y="338">◆ serves cached data when GitHub is down</text>
+  </g>
+</g>
+
+<!-- arrow 2 -->
+<g class="sans">
+  <path class="flow" d="M828 196 H922" stroke="#8B98B8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path class="flow" d="M922 228 H828" stroke="#8B98B8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text x="875" y="180" text-anchor="middle" class="lbl">on demand</text>
+  <text x="875" y="252" text-anchor="middle" class="lbl">files</text>
+  <text x="875" y="272" text-anchor="middle" class="mono" font-size="12" fill="#64748B">HTTPS</text>
+</g>
+
+<!-- column 3: upstream -->
+<g class="sans">
+  <rect x="932" y="60" width="300" height="300" rx="18" fill="#141A2E" stroke="#2C3557" stroke-width="1.5"/>
+  <text x="960" y="104" class="h">21ar/open-ui</text>
+  <text x="960" y="128" class="s">public repository on GitHub</text>
+  <g class="li">
+    <circle cx="966" cy="170" r="4" fill="#22D3EE"/><text x="980" y="175">library indexes · ~21 MB</text>
+    <circle cx="966" cy="204" r="4" fill="#22D3EE"/><text x="980" y="209">DESIGN.md guides</text>
+    <circle cx="966" cy="238" r="4" fill="#22D3EE"/><text x="980" y="243">records · Swift snippets</text>
+    <circle cx="966" cy="272" r="4" fill="#22D3EE"/><text x="980" y="277">posters · images</text>
+  </g>
+  <text x="960" y="330" class="s">2,400+ interactions · 500+ apps</text>
+</g>
+</svg>

@@ -1,5 +1,7 @@
 # open-ui-mcp
 
+<p align="center"><img src="docs/media/hero.svg" width="100%" alt="open-ui-mcp: Open UI for AI agents"></p>
+
 **Open UI for AI agents.** An MCP server and an agent skill for [Open UI](https://github.com/21ar/open-ui), a library of 2,400+ recorded UI interactions from 500+ apps. Your agent searches it, reads the `DESIGN.md` guides, looks at the frames, and adapts the pattern to your project's own components and design tokens.
 
 Everything is served live from [21ar/open-ui](https://github.com/21ar/open-ui): this package contains no Open UI data. See [NOTICE](NOTICE).
@@ -52,6 +54,8 @@ Without the plugin, give the agent the skill text from [`plugin/skills/open-ui/S
 Entries are identified by upstream's ten-digit reference codes, e.g. `1641945550`. Legacy section/ID ids such as `shots/2202` still resolve; missing leading zeros are tolerated. Sections are read from upstream's `guides/index.json`, so a collection added or removed upstream does not break the server.
 
 ## How it works
+
+<p align="center"><img src="docs/media/how-it-works.svg" width="100%" alt="Your agent talks MCP over stdio to open-ui-mcp, which caches a catalog and fetches files from 21ar/open-ui on GitHub on demand"></p>
 
 - The first call downloads the upstream indexes (about 21 MB), builds a compact catalog and caches it; later calls answer from the cache. Guides and images are fetched on demand and cached too.
 - Cached files are revalidated with ETags after 24 hours. If GitHub is unreachable, cached data is served and the answer says so.
