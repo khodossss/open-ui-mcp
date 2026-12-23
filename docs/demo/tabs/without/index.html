@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Bar Screen</title>
+<style>
+  :root {
+    --bg: #0E0E12;
+    --surface: #1A1A22;
+    --surface-2: #24242E;
+    --text: #F4F4F8;
+    --muted: #8A8A99;
+    --accent: #7C5CFF;
+    --accent-soft: rgba(124, 92, 255, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #050507;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 36px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 0 1px #2a2a33, 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+  .status-bar {
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .content {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: 8px 20px 24px;
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen { scrollbar-width: none; }
+
+  h1 { font-size: 28px; font-weight: 700; margin: 8px 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  h2 { font-size: 17px; font-weight: 600; margin: 22px 0 12px; }
+
+  /* Home */
+  .hero {
+    background: linear-gradient(135deg, var(--accent) 0%, #4B2FD6 100%);
+    border-radius: 20px;
+    padding: 20px;
+    color: #fff;
+  }
+  .hero small { opacity: 0.8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .hero h3 { font-size: 20px; margin: 6px 0 14px; font-weight: 700; }
+  .btn {
+    display: inline-block;
+    background: #fff;
+    color: #3B20B8;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .card-list { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .thumb {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .card .meta { flex: 1; min-width: 0; }
+  .card .meta b { display: block; font-size: 15px; font-weight: 600; }
+  .card .meta span { font-size: 13px; color: var(--muted); }
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .chip.on { background: var(--accent-soft); color: #B9A8FF; }
+
+  /* Search */
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 0 14px;
+    height: 46px;
+    color: var(--muted);
+  }
+  .search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 16px;
+  }
+  .search-box input::placeholder { color: var(--muted); }
+  .result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--surface-2);
+  }
+  .result .thumb { width: 40px; height: 40px; border-radius: 10px; }
+  .result .meta b { display: block; font-size: 15px; font-weight: 500; }
+  .result .meta span { font-size: 12px; color: var(--muted); }
+
+  /* Library */
+  .seg {
+    display: flex;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 18px;
+  }
+  .seg div {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--muted);
+    border-radius: 9px;
+  }
+  .seg div.on { background: var(--surface-2); color: var(--text); font-weight: 600; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .tile {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .tile .art {
+    height: 110px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2B2B38, #1C1C26);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .tile b { display: block; font-size: 14px; font-weight: 600; }
+  .tile span { font-size: 12px; color: var(--muted); }
+
+  /* Profile */
+  .profile-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0 8px;
+  }
+  .avatar {
+    width: 84px; height: 84px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #C7B8FF);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .profile-head b { font-size: 20px; font-weight: 700; }
+  .profile-head span { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 14px 0;
+    margin-top: 18px;
+  }
+  .stats div { text-align: center; }
+  .stats b { display: block; font-size: 18px; }
+  .stats span { font-size: 12px; color: var(--muted); }
+  .setting-list {
+    background: var(--surface);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .setting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    font-size: 15px;
+    border-bottom: 1px solid var(--surface-2);
+  }
+  .setting:last-child { border-bottom: none; }
+  .setting svg { color: var(--muted); }
+  .setting span { flex: 1; }
+  .setting .chev { color: var(--muted); }
+
+  /* Tab bar */
+  .tabbar {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: rgba(26, 26, 34, 0.96);
+    border-top: 1px solid #2A2A35;
+    padding: 8px 8px 26px;
+  }
+  .tab {
+    appearance: none;
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.2s ease;
+  }
+  .tab svg { width: 24px; height: 24px; transition: transform 0.2s ease; }
+  .tab span { font-size: 11px; font-weight: 500; }
+  .tab.active { color: var(--accent); }
+  .tab.active svg { transform: translateY(-1px); }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+  .tab.active::before {
+    content: "";
+    position: absolute;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>●●● ▮</span>
+  </div>
+
+  <div class="content">
+
+    <!-- Home -->
+    <section class="screen active" id="screen-0" data-screen="0">
+      <h1>Good morning</h1>
+      <p class="sub">Here is what's new for you today</p>
+
+      <div class="hero">
+        <small>Featured</small>
+        <h3>Your weekly focus plan is ready</h3>
+        <button class="btn" type="button">View plan</button>
+      </div>
+
+      <h2>Continue</h2>
+      <div class="card-list">
+        <div class="card">
+          <div class="thumb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg></div>
+          <div class="meta"><b>Morning Mix</b><span>Playlist · 32 min left</span></div>
+        </div>
+        <div class="card">
+          <div class="thumb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h12"/></svg></div>
+          <div class="meta"><b>Designing Calm Interfaces</b><span>Book · Chapter 3</span></div>
+        </div>
+      </div>
+
+      <h2>Categories</h2>
+      <div class="chip-row">
+        <span class="chip on">All</span>
+        <span class="chip">Focus</span>
+        <span class="chip">Relax</span>
+        <span class="chip">Learn</span>
+        <span class="chip">Workout</span>
+      </div>
+    </section>
+
+    <!-- Search -->
+    <section class="screen" id="screen-1" data-screen="1">
+      <h1>Search</h1>
+      <p class="sub">Find songs, podcasts and books</p>
+
+      <label class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="text" placeholder="Artists, titles, topics" aria-label="Search">
+      </label>
+
+      <h2>Recent searches</h2>
+      <div class="result"><div class="thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div><div class="meta"><b>lo-fi beats</b><span>Playlist</span></div></div>
+      <div class="result"><div class="thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div><div class="meta"><b>productivity podcasts</b><span>Search</span></div></div>
+
+      <h2>Browse all</h2>
+      <div class="chip-row">
+        <span class="chip on">Songs</span>
+        <span class="chip">Podcasts</span>
+        <span class="chip">Books</span>
+        <span class="chip">Artists</span>
+      </div>
+    </section>
+
+    <!-- Library -->
+    <section class="screen" id="screen-2" data-screen="2">
+      <h1>Library</h1>
+      <p class="sub">Everything you saved</p>
+
+      <div class="seg">
+        <div class="on">Playlists</div>
+        <div>Albums</div>
+        <div>Downloads</div>
+      </div>
+
+      <div class="grid">
+        <div class="tile">
+          <div class="art"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+          <b>Night Drive</b><span>24 songs</span>
+        </div>
+        <div class="tile">
+          <div class="art"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+          <b>Gym Energy</b><span>18 songs</span>
+        </div>
+        <div class="tile">
+          <div class="art"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+          <b>Study Sessions</b><span>40 songs</span>
+        </div>
+        <div class="tile">
+          <div class="art"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+          <b>Rainy Day</b><span>12 songs</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profile -->
+    <section class="screen" id="screen-3" data-screen="3">
+      <div class="profile-head">
+        <div class="avatar">SR</div>
+        <b>Sam Rivera</b>
+        <span>Premium member</span>
+      </div>
+
+      <div class="stats">
+        <div><b>128</b><span>Playlists</span></div>
+        <div><b>46</b><span>Followers</span></div>
+        <div><b>312</b><span>Following</span></div>
+      </div>
+
+      <h2>Account</h2>
+      <div class="setting-list">
+        <div class="setting">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span>Edit profile</span>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+        <div class="setting">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span>Settings</span>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+        <div class="setting">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+          <span>Language</span>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom tab bar -->
+  <nav class="tabbar" data-demo="tabbar" role="tablist" aria-label="Main navigation">
+    <button class="tab active" data-tab="0" role="tab" aria-selected="true" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" data-tab="1" role="tab" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span>Search</span>
+    </button>
+    <button class="tab" data-tab="2" role="tab" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="M16 5l4 1-3.5 14-4-1z"/></svg>
+      <span>Library</span>
+    </button>
+    <button class="tab" data-tab="3" role="tab" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('[data-demo="tabbar"] .tab');
+    var screens = document.querySelectorAll('.screen');
+
+    function show(index) {
+      tabs.forEach(function (t, i) {
+        var on = i === index;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      screens.forEach(function (s, i) {
+        var on = i === index;
+        s.classList.toggle('active', on);
+        if (on) { s.scrollTop = 0; }
+      });
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        show(parseInt(t.getAttribute('data-tab'), 10));
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

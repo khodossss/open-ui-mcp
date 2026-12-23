@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product card — sneaker shop</title>
+<style>
+  :root {
+    --accent: #7C5CFF;
+    --bg: #0E0E13;
+    --card: #17171F;
+    --text: #F4F4F8;
+    --muted: #9A9AAE;
+    --fav: #FF4D7D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding: 56px 20px 24px;
+    overflow: hidden;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .topbar h1 { font-size: 22px; font-weight: 700; }
+  .topbar .tag {
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid #2A2A36;
+    border-radius: 999px;
+    padding: 6px 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 16px;
+    position: relative;
+  }
+  .media {
+    position: relative;
+    height: 320px;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 30%, #2B2350 0%, #1A1830 60%, #13121F 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .media svg { width: 84%; height: auto; }
+
+  .fav {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(14, 14, 19, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fav:active { transform: scale(0.9); }
+  .fav svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+    transition: fill 0.2s ease, stroke 0.2s ease, transform 0.25s ease;
+  }
+  .fav[aria-pressed="true"] svg {
+    fill: var(--fav);
+    stroke: var(--fav);
+    transform: scale(1.1);
+  }
+  .fav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .info { padding: 16px 4px 4px; }
+  .brand {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+  }
+  .price { font-size: 26px; font-weight: 800; }
+  .price small {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
+    text-decoration: line-through;
+    margin-left: 8px;
+  }
+  .sizes { display: flex; gap: 8px; margin-top: 16px; }
+  .sizes span {
+    font-size: 13px;
+    width: 40px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid #2A2A36;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+  }
+  .sizes span.on { border-color: var(--accent); color: var(--text); background: rgba(124, 92, 255, 0.15); }
+
+  .cta {
+    margin-top: auto;
+    height: 56px;
+    border: none;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="topbar">
+    <h1>Sneakers</h1>
+    <span class="tag">New drop</span>
+  </div>
+
+  <article class="card">
+    <div class="media">
+      <!-- Sneaker illustration (SVG) -->
+      <svg viewBox="0 0 320 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="upper" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7C5CFF"/>
+            <stop offset="1" stop-color="#4B33C9"/>
+          </linearGradient>
+          <linearGradient id="sole" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F4F4F8"/>
+            <stop offset="1" stop-color="#C9C9D6"/>
+          </linearGradient>
+        </defs>
+        <!-- shadow -->
+        <ellipse cx="165" cy="182" rx="135" ry="9" fill="#000" opacity="0.35"/>
+        <!-- sole -->
+        <path d="M30 150 Q28 176 56 178 L268 178 Q296 176 296 150 Z" fill="url(#sole)"/>
+        <!-- upper -->
+        <path d="M34 150 L34 102 Q36 82 60 84 L120 92 Q142 96 160 60 Q172 36 196 44 Q214 52 226 84 L262 112 Q292 124 296 150 Z" fill="url(#upper)"/>
+        <!-- collar -->
+        <path d="M172 58 Q190 40 210 56 L222 86 Q200 92 180 84 Z" fill="#2B1F6E" opacity="0.6"/>
+        <!-- swoosh -->
+        <path d="M70 140 Q140 96 250 120" stroke="#F4F4F8" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.9"/>
+        <!-- laces -->
+        <g stroke="#F4F4F8" stroke-width="4" stroke-linecap="round">
+          <line x1="178" y1="70" x2="188" y2="78"/>
+          <line x1="192" y1="62" x2="202" y2="70"/>
+          <line x1="206" y1="66" x2="216" y2="76"/>
+        </g>
+        <!-- sole stripe -->
+        <path d="M30 164 L296 164" stroke="#7C5CFF" stroke-width="4" opacity="0.8"/>
+      </svg>
+    </div>
+
+    <!-- Favorites toggle -->
+    <button class="fav" data-demo="control" aria-pressed="false" aria-label="Add to favorites">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 21s-7.5-4.6-9.5-9.1C1.2 8.6 3.4 5 7 5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.9C19.5 16.4 12 21 12 21z"/>
+      </svg>
+    </button>
+
+    <div class="info">
+      <div class="brand">Stride Lab</div>
+      <div class="name">Aero Runner Mk II</div>
+      <div class="desc">Lightweight mesh upper and a responsive foam midsole for everyday runs.</div>
+
+      <div class="sizes">
+        <span>40</span>
+        <span class="on">41</span>
+        <span>42</span>
+        <span>43</span>
+        <span>44</span>
+      </div>
+
+      <div class="row">
+        <div class="price">$129<small>$159</small></div>
+      </div>
+    </div>
+  </article>
+
+  <button class="cta">Add to bag</button>
+</div>
+
+<script>
+  (function () {
+    var btn = document.querySelector('[data-demo="control"]');
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites');
+    });
+  })();
+</script>
+</body>
+</html>

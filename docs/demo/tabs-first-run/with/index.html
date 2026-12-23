@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab bar demo</title>
+<style>
+  :root {
+    --bg: #0E0E12;
+    --surface: #17171E;
+    --surface-2: #1F1F28;
+    --text: #F2F2F7;
+    --muted: #8C8C9A;
+    --accent: #7C5CFF;
+    --accent-soft: rgba(124, 92, 255, 0.18);
+    --ease: cubic-bezier(0.34, 1.36, 0.64, 1); /* slight overshoot */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    display: grid;
+    place-items: center;
+    background: #050507;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 44px;
+    overflow: hidden;
+    box-shadow: 0 0 0 10px #1a1a22, 0 30px 80px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    padding: 58px 20px 0;
+  }
+
+  /* ---------- Panels (one per tab) ---------- */
+  .panel {
+    position: absolute;
+    inset: 58px 20px 0;
+    opacity: 0;
+    transform: translateX(16px);
+    pointer-events: none;
+    transition: opacity 260ms ease, transform 360ms var(--ease);
+    overflow-y: auto;
+    padding-bottom: 110px;
+    scrollbar-width: none;
+  }
+  .panel::-webkit-scrollbar { display: none; }
+  .panel.is-active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .panel.is-before { transform: translateX(-16px); }
+
+  .eyebrow {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 4px 0 18px;
+    letter-spacing: -0.02em;
+  }
+  .card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .card p { font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .hero {
+    background: linear-gradient(135deg, #7C5CFF 0%, #4B35C9 100%);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 16px;
+    height: 170px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .hero small { font-size: 13px; opacity: 0.8; }
+  .hero strong { font-size: 22px; font-weight: 700; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 13px;
+  }
+
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .search-field svg { width: 18px; height: 18px; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #22222B;
+  }
+  .thumb {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    flex: none;
+  }
+  .row .meta { flex: 1; min-width: 0; }
+  .row .meta b { display: block; font-size: 15px; font-weight: 600; }
+  .row .meta span { font-size: 13px; color: var(--muted); }
+
+  .avatar {
+    width: 84px; height: 84px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin: 6px auto 14px;
+  }
+  .avatar svg { width: 40px; height: 40px; }
+  .profile-name { text-align: center; font-size: 20px; font-weight: 700; }
+  .profile-sub { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stats div {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .stats b { display: block; font-size: 18px; }
+  .stats span { font-size: 12px; color: var(--muted); }
+
+  /* ---------- Tab bar ---------- */
+  .tabbar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 22px;
+    height: 68px;
+    background: rgba(23, 23, 30, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid #2A2A35;
+    border-radius: 26px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    z-index: 5;
+  }
+
+  .tab {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    height: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: color 220ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab svg {
+    width: 24px;
+    height: 24px;
+    transition: transform 380ms var(--ease);
+  }
+  .tab span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .tab:active svg { transform: scale(0.88); }
+  .tab[aria-selected="true"] { color: var(--accent); }
+  .tab[aria-selected="true"] svg { transform: translateY(-1px); }
+
+  /* Sliding pill behind the active tab */
+  .pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 4);
+    border-radius: 20px;
+    background: var(--accent-soft);
+    transform: translateX(0);
+    transition: transform 460ms var(--ease);
+    z-index: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel, .pill, .tab, .tab svg { transition: none; }
+    .panel { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <main class="screen" id="screen">
+
+    <!-- Tab 0: Home -->
+    <section class="panel is-active" id="panel-0" role="tabpanel" aria-label="Home">
+      <div class="eyebrow">Good evening</div>
+      <h1>Home</h1>
+      <div class="hero">
+        <small>Continue listening</small>
+        <strong>Evening Mix, Vol. 3</strong>
+      </div>
+      <div class="chips">
+        <button class="chip">For you</button>
+        <button class="chip">New</button>
+        <button class="chip">Quick picks</button>
+      </div>
+      <div class="card"><h2>Recently played</h2><p>Six tracks from last week</p></div>
+      <div class="card"><h2>Trending now</h2><p>What people are playing today</p></div>
+    </section>
+
+    <!-- Tab 1: Search -->
+    <section class="panel" id="panel-1" role="tabpanel" aria-label="Search">
+      <div class="eyebrow">Find something</div>
+      <h1>Search</h1>
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        Artists, songs, podcasts
+      </div>
+      <div class="chips">
+        <button class="chip">Genres</button>
+        <button class="chip">Moods</button>
+        <button class="chip">Charts</button>
+      </div>
+      <div class="row"><div class="thumb"></div><div class="meta"><b>Lo-fi beats</b><span>Playlist · 84 tracks</span></div></div>
+      <div class="row"><div class="thumb"></div><div class="meta"><b>Night drive</b><span>Playlist · 40 tracks</span></div></div>
+      <div class="row"><div class="thumb"></div><div class="meta"><b>Focus</b><span>Playlist · 120 tracks</span></div></div>
+    </section>
+
+    <!-- Tab 2: Library -->
+    <section class="panel" id="panel-2" role="tabpanel" aria-label="Library">
+      <div class="eyebrow">Your collection</div>
+      <h1>Library</h1>
+      <div class="chips">
+        <button class="chip">Playlists</button>
+        <button class="chip">Albums</button>
+        <button class="chip">Downloaded</button>
+      </div>
+      <div class="row"><div class="thumb"></div><div class="meta"><b>Liked songs</b><span>Playlist · 312 songs</span></div></div>
+      <div class="row"><div class="thumb"></div><div class="meta"><b>Road trip</b><span>Playlist · 58 songs</span></div></div>
+      <div class="row"><div class="thumb"></div><div class="meta"><b>Summer EP</b><span>Album · 6 songs</span></div></div>
+      <div class="row"><div class="thumb"></div><div class="meta"><b>Podcast: Morning</b><span>Show · 2 new</span></div></div>
+    </section>
+
+    <!-- Tab 3: Profile -->
+    <section class="panel" id="panel-3" role="tabpanel" aria-label="Profile">
+      <div class="eyebrow">Account</div>
+      <h1>Profile</h1>
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      </div>
+      <div class="profile-name">Alex Morgan</div>
+      <div class="profile-sub">Premium · Member since 2021</div>
+      <div class="stats">
+        <div><b>128</b><span>Playlists</span></div>
+        <div><b>46</b><span>Followers</span></div>
+        <div><b>312</b><span>Following</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" data-demo="tabbar" role="tablist" aria-label="Main">
+    <div class="pill" id="pill" aria-hidden="true"></div>
+
+    <button class="tab" data-tab="0" role="tab" aria-selected="true" aria-controls="panel-0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+      <span>Home</span>
+    </button>
+
+    <button class="tab" data-tab="1" role="tab" aria-selected="false" aria-controls="panel-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span>Search</span>
+    </button>
+
+    <button class="tab" data-tab="2" role="tab" aria-selected="false" aria-controls="panel-2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="M16.2 4.6l3.7.9-3.6 14.5-3.7-.9z"/></svg>
+      <span>Library</span>
+    </button>
+
+    <button class="tab" data-tab="3" role="tab" aria-selected="false" aria-controls="panel-3">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  (function () {
+    const tabs = Array.from(document.querySelectorAll('[data-demo="tabbar"] .tab'));
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+    const pill = document.getElementById('pill');
+    let current = 0;
+
+    function show(index) {
+      if (index === current) return;
+      const prev = current;
+      current = index;
+
+      tabs.forEach((t, i) => {
+        const on = i === index;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+
+      // Slide the pill to the new tab (each tab is 25% of the bar's inner width)
+      pill.style.transform = 'translateX(' + (index * 100) + '%)';
+
+      // Content: outgoing slides away, incoming slides in from the direction of travel
+      const dir = index > prev ? 1 : -1;
+      panels.forEach((p, i) => {
+        if (i === index) {
+          p.style.transition = 'none';
+          p.style.transform = 'translateX(' + (16 * dir) + 'px)';
+          p.classList.remove('is-before');
+          p.offsetWidth; // force reflow so the entry starts from the offset
+          p.style.transition = '';
+          p.style.transform = '';
+          p.classList.add('is-active');
+        } else {
+          p.classList.remove('is-active');
+          p.classList.toggle('is-before', i < index);
+        }
+      });
+    }
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); const n = (i + 1) % tabs.length; show(n); tabs[n].focus(); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); const n = (i - 1 + tabs.length) % tabs.length; show(n); tabs[n].focus(); }
+      });
+    });
+
+    // Initial state
+    tabs.forEach((t, i) => { t.tabIndex = i === 0 ? 0 : -1; });
+    pill.style.transform = 'translateX(0)';
+  })();
+</script>
+</body>
+</html>

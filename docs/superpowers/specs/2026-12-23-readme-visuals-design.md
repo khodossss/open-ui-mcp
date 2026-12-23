@@ -37,7 +37,8 @@ Static images: `docs/media/hero.svg` (banner) and `docs/media/how-it-works.svg` 
 
 ## Outcome (2026-12-23)
 
-The A/B experiment ran three times (swipe picker with a fixed form; open-brief goal step; tab bar), one run per side, same model. Both sides came out polished; open-ui-mcp led only slightly (richer tab screens, per-icon motion). Too weak for a "much better" claim, so the README ships with the banner and the diagram only. A possible follow-up: the same experiment on a smaller model.
+- Larger model, longer prompt (three tasks): both sides polished, Open UI only slightly ahead. Not shipped.
+- Claude Haiku, short prompt (goal step, tab bar, favorites button): Open UI clearly better on the goal step and the tab bar, worse on the favorites button, where the card is mostly illustration. The two wins go in the README; all three runs, the prompts and the disclosed edits (placeholder names; the tab bar re-run for English UI text) go in `docs/demo/`.
 
 ## Left to the builder
 

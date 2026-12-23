@@ -6,6 +6,16 @@
 
 Everything is served live from [21ar/open-ui](https://github.com/21ar/open-ui): this package contains no Open UI data. See [NOTICE](NOTICE).
 
+## With and without Open UI
+
+Same short prompt, same model (Claude Haiku), one run each: left without Open UI, right with open-ui-mcp.
+
+<p align="center"><img src="docs/demo/tabs/compare.gif" width="560" alt="Tab bar: left without Open UI, a flat bar; right with open-ui-mcp, a floating bar with a sliding pill"></p>
+
+<p align="center"><img src="docs/demo/goal/compare.gif" width="560" alt="Daily goal step: left without Open UI, overlapping digits mid-swipe; right with open-ui-mcp, a clean tick slider"></p>
+
+Prompts, sources and a third run where Open UI did not help: [docs/demo](docs/demo/).
+
 ## Install
 
 **Claude Code** (plugin: MCP server + `open-ui` skill)

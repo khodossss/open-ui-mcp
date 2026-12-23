@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily goal</title>
+<style>
+  :root {
+    --accent: #7C5CFF;
+    --accent-soft: rgba(124, 92, 255, 0.18);
+    --bg: #0E0E13;
+    --surface: #1A1A22;
+    --surface-2: #232330;
+    --text: #F5F5F8;
+    --muted: #8E8EA3;
+    --line: #2C2C3A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #040405;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 64px 24px 32px;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .sub {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  /* Swipe control */
+  .picker {
+    margin-top: 40px;
+    height: 260px;
+    border-radius: 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    position: relative;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    outline: none;
+  }
+  .picker:active { cursor: grabbing; }
+  .picker:focus-visible { border-color: var(--accent); }
+
+  .track {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    transform: translate3d(calc(var(--i, 1) * -100% + var(--dx, 0px)), 0, 0);
+    transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
+  }
+  .track.dragging { transition: none; }
+
+  .slide {
+    flex: 0 0 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0.35;
+    transform: scale(0.94);
+    transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .slide.is-active { opacity: 1; transform: scale(1); }
+
+  .level-name {
+    font-size: 15px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+  .minutes {
+    margin-top: 10px;
+    font-size: 84px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .minutes-unit {
+    margin-top: 6px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .bar {
+    margin-top: 28px;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .swipe-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* Dots */
+  .dots {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  .dot.is-active { width: 24px; background: var(--accent); }
+
+  .summary {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 15px;
+    color: var(--muted);
+    min-height: 22px;
+  }
+  .summary b { color: var(--text); font-weight: 600; }
+
+  .spacer { flex: 1; }
+
+  .cta {
+    width: 100%;
+    height: 56px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(124, 92, 255, 0.35);
+    transition: transform 0.12s ease, filter 0.2s ease;
+  }
+  .cta:hover { filter: brightness(1.06); }
+  .cta:active { transform: scale(0.98); }
+  .cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main class="phone">
+  <header>
+    <h1>What's your daily goal?</h1>
+    <p class="sub">Swipe left or right to pick how long you practice each day.</p>
+  </header>
+
+  <section
+    class="picker"
+    data-demo="control"
+    role="slider"
+    aria-label="Daily goal"
+    aria-valuemin="0"
+    aria-valuemax="4"
+    aria-valuenow="1"
+    aria-valuetext="Regular, 10 minutes"
+    tabindex="0">
+    <div class="track" id="track"></div>
+    <div class="swipe-hint">&larr; swipe &rarr;</div>
+  </section>
+
+  <div class="dots" id="dots" role="group" aria-label="Goal levels"></div>
+  <p class="summary" id="summary"></p>
+
+  <div class="spacer"></div>
+
+  <button class="cta" id="continue" type="button">Continue</button>
+</main>
+
+<script>
+  const LEVELS = [
+    { name: 'Casual',  min: 5 },
+    { name: 'Regular', min: 10 },
+    { name: 'Serious', min: 15 },
+    { name: 'Intense', min: 20 },
+    { name: 'Insane',  min: 30 },
+  ];
+  const MAX_MIN = 30;
+  const START_INDEX = 1; // Regular
+
+  const picker  = document.querySelector('[data-demo="control"]');
+  const track   = document.getElementById('track');
+  const dotsEl  = document.getElementById('dots');
+  const summary = document.getElementById('summary');
+  const cta     = document.getElementById('continue');
+
+  let index = START_INDEX;
+  let dragging = false;
+  let startX = 0, dx = 0, lastX = 0, lastT = 0, velocity = 0;
+  let didDrag = false;
+
+  // Build slides and dots
+  LEVELS.forEach((lvl, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide';
+    slide.innerHTML = `
+      <div class="level-name">${lvl.name}</div>
+      <div class="minutes">${lvl.min}</div>
+      <div class="minutes-unit">minutes a day</div>
+      <div class="bar"><div class="bar-fill" style="width:${(lvl.min / MAX_MIN) * 100}%"></div></div>
+    `;
+    track.appendChild(slide);
+
+    const dot = document.createElement('button');
+    dot.className = 'dot';
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `${lvl.name}, ${lvl.min} minutes`);
+    dot.addEventListener('click', () => setIndex(i));
+    dotsEl.appendChild(dot);
+  });
+
+  function render() {
+    track.style.setProperty('--i', index);
+    [...track.children].forEach((s, i) => s.classList.toggle('is-active', i === index));
+    [...dotsEl.children].forEach((d, i) => d.classList.toggle('is-active', i === index));
+    const lvl = LEVELS[index];
+    picker.setAttribute('aria-valuenow', index);
+    picker.setAttribute('aria-valuetext', `${lvl.name}, ${lvl.min} minutes`);
+    summary.innerHTML = `Daily goal: <b>${lvl.name} · ${lvl.min} min</b>`;
+  }
+
+  function setIndex(i) {
+    index = Math.max(0, Math.min(LEVELS.length - 1, i));
+    render();
+  }
+
+  // Pointer (mouse + touch) swipe
+  picker.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragging = true;
+    didDrag = false;
+    startX = lastX = e.clientX;
+    lastT = performance.now();
+    velocity = 0;
+    dx = 0;
+    track.classList.add('dragging');
+    picker.setPointerCapture(e.pointerId);
+  });
+
+  picker.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const now = performance.now();
+    const step = e.clientX - lastX;
+    const dt = Math.max(1, now - lastT);
+    velocity = step / dt; // px per ms
+    lastX = e.clientX;
+    lastT = now;
+
+    dx = e.clientX - startX;
+    if (Math.abs(dx) > 4) didDrag = true;
+
+    // Rubber-band resistance at the ends of the range
+    if ((index === 0 && dx > 0) || (index === LEVELS.length - 1 && dx < 0)) {
+      dx *= 0.3;
+    }
+    track.style.setProperty('--dx', dx + 'px');
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove('dragging');
+
+    const width = picker.clientWidth;
+    const fast = Math.abs(velocity) > 0.5;
+    const far = Math.abs(dx) > width * 0.2;
+    let next = index;
+    if (fast || far) {
+      const dir = (fast ? velocity : dx) < 0 ? 1 : -1;
+      next = index + dir;
+    }
+    dx = 0;
+    track.style.setProperty('--dx', '0px');
+    setIndex(next);
+  }
+  picker.addEventListener('pointerup', endDrag);
+  picker.addEventListener('pointercancel', endDrag);
+
+  // Keyboard support
+  picker.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setIndex(index + 1); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setIndex(index - 1); }
+  });
+  // Swipe on the carousel should not be treated as a click on a dot
+  dotsEl.addEventListener('click', (e) => { if (didDrag) e.stopPropagation(); }, true);
+
+  cta.addEventListener('click', () => {
+    const lvl = LEVELS[index];
+    document.dispatchEvent(new CustomEvent('goal-selected', {
+      detail: { name: lvl.name, minutes: lvl.min }
+    }));
+  });
+
+  render();
+</script>
+</body>
+</html>

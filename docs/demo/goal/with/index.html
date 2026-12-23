@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily goal</title>
+<style>
+  :root {
+    --accent: #7C5CFF;
+    --bg: #0E0E12;
+    --surface: #1A1A22;
+    --text: #F4F4F8;
+    --muted: #8A8A99;
+    --track: #2A2A36;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  body { display: flex; align-items: center; justify-content: center; }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 64px 24px 32px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+
+  .step {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    margin-top: 12px;
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  .sub {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  /* Big readout */
+  .readout {
+    margin-top: 56px;
+    text-align: center;
+    height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .minutes {
+    font-size: 96px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: transform 320ms cubic-bezier(.34, 1.56, .64, 1), opacity 200ms ease;
+  }
+  .minutes.bump { transform: scale(1.08); }
+  .minutes-unit {
+    margin-top: 6px;
+    font-size: 18px;
+    color: var(--muted);
+  }
+  .level-name {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+    transition: opacity 200ms ease;
+  }
+
+  /* Slider control */
+  .control {
+    margin-top: 40px;
+    position: relative;
+    height: 72px;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  .control:active { cursor: grabbing; }
+  .control:focus-visible .handle { box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.5); }
+  .rail {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 20px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+  }
+  .rail-fill {
+    position: absolute;
+    left: 24px;
+    top: 20px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+    width: 0;
+  }
+  .tick {
+    position: absolute;
+    top: 14px;
+    width: 2px;
+    height: 16px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: #3A3A48;
+  }
+  .tick.on { background: var(--accent); }
+  .handle {
+    position: absolute;
+    top: 6px;
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: left 280ms cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .control.dragging .handle { transition: none; }
+  .control.dragging .minutes { transition: none; }
+
+  .labels {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 44px;
+    height: 18px;
+  }
+  .labels span {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .labels span.on { color: var(--text); font-weight: 600; }
+
+  .hint {
+    margin-top: 36px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .spacer { flex: 1; }
+
+  .continue {
+    width: 100%;
+    height: 56px;
+    border: none;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  .continue:active { transform: scale(0.98); }
+  .continue:focus-visible { outline: 3px solid rgba(124, 92, 255, 0.5); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .handle, .minutes { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="phone">
+  <div class="step">Step 2 of 4</div>
+  <h1>How much time can you give each day?</h1>
+  <p class="sub">Drag the slider to pick your daily goal. You can change it later.</p>
+
+  <section class="readout" aria-live="polite">
+    <div class="minutes" id="minutes">10</div>
+    <div class="minutes-unit">minutes a day</div>
+    <div class="level-name" id="levelName">Regular</div>
+  </section>
+
+  <div class="control" id="control" data-demo="control" role="slider"
+       tabindex="0" aria-label="Daily goal"
+       aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"
+       aria-valuetext="Regular, 10 minutes">
+    <div class="rail"></div>
+    <div class="rail-fill" id="fill"></div>
+    <div id="ticks"></div>
+    <div class="handle" id="handle"></div>
+    <div class="labels" id="labels"></div>
+  </div>
+
+  <p class="hint">Swipe left or right, or use the arrow keys</p>
+
+  <div class="spacer"></div>
+
+  <button class="continue" id="continue" type="button">Continue</button>
+</main>
+
+<script>
+(function () {
+  var LEVELS = [
+    { name: 'Casual',  minutes: 5 },
+    { name: 'Regular', minutes: 10 },
+    { name: 'Serious', minutes: 15 },
+    { name: 'Intense', minutes: 20 },
+    { name: 'Insane',  minutes: 30 }
+  ];
+  var DEFAULT_INDEX = 1; // Regular
+
+  var control = document.getElementById('control');
+  var handle = document.getElementById('handle');
+  var fill = document.getElementById('fill');
+  var ticksEl = document.getElementById('ticks');
+  var labelsEl = document.getElementById('labels');
+  var minutesEl = document.getElementById('minutes');
+  var levelNameEl = document.getElementById('levelName');
+  var continueBtn = document.getElementById('continue');
+
+  var index = DEFAULT_INDEX;
+  var dragging = false;
+  var startX = 0;
+  var startIndex = index;
+  var pointerId = null;
+  var lastX = 0;
+
+  // Geometry: the control spans the full width of the content box (390 - 2*24 = 342px).
+  // Rail runs from x=24 to x=width-24 inside the control, so tick positions are computed from its width.
+  function trackBounds() {
+    var rect = control.getBoundingClientRect();
+    var inset = 24;
+    return { left: inset, width: rect.width - inset * 2 };
+  }
+
+  function positionFor(i) {
+    var b = trackBounds();
+    return b.left + (b.width * i) / (LEVELS.length - 1);
+  }
+
+  function build() {
+    ticksEl.innerHTML = '';
+    labelsEl.innerHTML = '';
+    LEVELS.forEach(function (lvl, i) {
+      var t = document.createElement('div');
+      t.className = 'tick';
+      t.dataset.i = i;
+      t.style.left = positionFor(i) + 'px';
+      ticksEl.appendChild(t);
+
+      var l = document.createElement('span');
+      l.dataset.i = i;
+      l.textContent = lvl.minutes;
+      l.style.left = positionFor(i) + 'px';
+      labelsEl.appendChild(l);
+    });
+  }
+
+  function render(withAnim) {
+    var lvl = LEVELS[index];
+    var x = positionFor(index);
+    handle.style.left = x + 'px';
+    fill.style.width = (x - 24) + 'px';
+
+    Array.prototype.forEach.call(ticksEl.children, function (t, i) {
+      t.classList.toggle('on', i <= index);
+    });
+    Array.prototype.forEach.call(labelsEl.children, function (l, i) {
+      l.classList.toggle('on', i === index);
+    });
+
+    minutesEl.textContent = lvl.minutes;
+    levelNameEl.textContent = lvl.name;
+    control.setAttribute('aria-valuenow', index);
+    control.setAttribute('aria-valuetext', lvl.name + ', ' + lvl.minutes + ' minutes');
+
+    if (withAnim) {
+      minutesEl.classList.add('bump');
+      setTimeout(function () { minutesEl.classList.remove('bump'); }, 180);
+    }
+  }
+
+  function setIndex(i, animate) {
+    var next = Math.max(0, Math.min(LEVELS.length - 1, i));
+    var changed = next !== index;
+    index = next;
+    render(animate && changed);
+  }
+
+  function indexFromX(clientX) {
+    var rect = control.getBoundingClientRect();
+    var b = trackBounds();
+    var x = clientX - rect.left - b.left;
+    var ratio = Math.max(0, Math.min(1, x / b.width));
+    return Math.round(ratio * (LEVELS.length - 1));
+  }
+
+  // Pointer drag: track the finger directly, snap to the nearest level on release.
+  control.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    lastX = e.clientX;
+    startIndex = index;
+    control.classList.add('dragging');
+    control.setPointerCapture(e.pointerId);
+    setIndex(indexFromX(e.clientX), false);
+  });
+
+  control.addEventListener('pointermove', function (e) {
+    if (!dragging || e.pointerId !== pointerId) return;
+    lastX = e.clientX;
+    var target = indexFromX(e.clientX);
+    if (target !== index) setIndex(target, true);
+  });
+
+  function endDrag(e) {
+    if (!dragging || (e && e.pointerId !== pointerId)) return;
+    dragging = false;
+    control.classList.remove('dragging');
+    try { control.releasePointerCapture(pointerId); } catch (err) {}
+    pointerId = null;
+    // Snap is already applied by the nearest-index mapping; re-render with the transition.
+    render(false);
+  }
+  control.addEventListener('pointerup', endDrag);
+  control.addEventListener('pointercancel', function (e) {
+    // Cancel restores the value from before the gesture.
+    if (dragging) setIndex(startIndex, false);
+    endDrag(e);
+  });
+
+  // Keyboard alternative.
+  control.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setIndex(index - 1, true); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setIndex(index + 1, true); }
+    else if (e.key === 'Home') { e.preventDefault(); setIndex(0, true); }
+    else if (e.key === 'End') { e.preventDefault(); setIndex(LEVELS.length - 1, true); }
+  });
+
+  continueBtn.addEventListener('click', function () {
+    // Hand-off point: the chosen goal is LEVELS[index].
+    continueBtn.dataset.goal = LEVELS[index].minutes;
+  });
+
+  window.addEventListener('resize', function () { build(); render(false); });
+
+  build();
+  render(false);
+})();
+</script>
+</body>
+</html>
