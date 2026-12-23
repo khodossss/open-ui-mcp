@@ -10,7 +10,11 @@ export interface Fetched<T> {
 }
 
 export class SourceError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    /** True when the file does not exist upstream (as opposed to upstream being unreachable). */
+    readonly notFound = false,
+  ) {
     super(message);
     this.name = "SourceError";
   }
@@ -61,7 +65,7 @@ export class Source {
       try {
         return { data: await fs.readFile(this.url(p)), stale: false };
       } catch {
-        throw new SourceError(`Not found in Open UI: ${this.url(p)}`);
+        throw new SourceError(`Not found in Open UI: ${this.url(p)}`, true);
       }
     }
     return this.remote(p);
@@ -85,7 +89,7 @@ export class Source {
         await writeMeta(metaFile, { etag: cached.meta.etag, fetchedAt: Date.now() });
         return { data: cached.data, stale: false };
       }
-      if (res.status === 404) throw new SourceError(`Not found in Open UI: ${url}`);
+      if (res.status === 404) throw new SourceError(`Not found in Open UI: ${url}`, true);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       data = Buffer.from(await res.arrayBuffer());
     } catch (e) {

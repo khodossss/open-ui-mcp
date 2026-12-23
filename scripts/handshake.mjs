@@ -9,4 +9,4 @@ await client.connect(transport);
 const { tools } = await client.listTools();
 await client.close();
 console.log(`node ${process.version}: ${tools.length} tools`);
-process.exit(tools.length === 9 ? 0 : 1);
+process.exit(tools.length === 8 ? 0 : 1);

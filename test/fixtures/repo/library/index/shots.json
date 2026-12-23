@@ -1,14 +1,16 @@
 [
-  {"section":"shots","id":"2202","title":"Acme Persona Carousel","app":"Acme Health","Category":"Health & Fitness",
+  {"section":"shots","id":"2202","cms_id":"wzF","title":"Acme Persona Carousel","app":"Acme Health","Category":"Health & Fitness",
    "Interaction":["Carousel","Picker","Swipe","Tap","Glow"],"motion_tags":[],
-   "fields":{"ID":"2202","Title":"Acme Persona Carousel","Short Description":"Horizontal swiping carousel to pick a companion.","Prompt":"Build a carousel."},
+   "fields":{"ID":"2202","Title":"Acme Persona Carousel","player.style":"<media-controller></media-controller>","Short Description":"Horizontal swiping carousel to pick a companion.","Prompt":"Build a carousel."},
    "media":[{"url":"","file":"by-app/Acme Health/shots/2202-acme-persona-carousel/image-0.png","source_url":"https://cdn.example/thumb.png"},
-            {"url":"https://cdn.example/main.mp4","file":"by-app/Acme Health/shots/2202-acme-persona-carousel/video.mp4"}]},
-  {"section":"shots","id":"0016","title":"Acme Onboarding","app":"Acme Health","Category":"Health & Fitness",
+            {"url":"https://cdn.example/main.mp4","file":"by-app/Acme Health/shots/2202-acme-persona-carousel/video.mp4"}],
+   "source_path":"/shots/acme-persona-carousel","reference_code":"1641945550"},
+  {"section":"shots","id":"0016","cms_id":"a16","title":"Acme Onboarding","app":"Acme Health","Category":"Health & Fitness",
    "Interaction":["Onboarding","Tap","Slide"],"motion_tags":[],
    "fields":{"ID":"0016","Short Description":"Step-by-step onboarding with a carousel of metrics."},
-   "media":[{"url":"","file":"by-app/Acme Health/shots/0016-acme-onboarding/image-0.png"}]},
-  {"section":"shots","id":"0099","title":"Blocked Carousel","app":"Atlas Bank","Category":"Finance",
+   "media":[{"url":"","file":"by-app/Acme Health/shots/0016-acme-onboarding/image-0.png"}],
+   "source_path":"/shots/acme-onboarding","reference_code":"1000000016"},
+  {"section":"shots","id":"0099","cms_id":"b99","title":"Blocked Carousel","app":"Atlas Bank","Category":"Finance",
    "Interaction":["Carousel","Swipe","Tap"],"motion_tags":[],
-   "fields":{"Short Description":"Denylisted entry."},"media":[]}
+   "fields":{"Short Description":"Denylisted entry."},"media":[],"reference_code":"1000000099"}
 ]

@@ -4,4 +4,4 @@
 
 Acme Health fixture app guide.
 
-- [Shots 0016](../../shots/0016/DESIGN.md) · Tapping Next slides to the next step.
+- [Shots 1000000016](../../references/1000000016/DESIGN.md) · Tapping Next slides to the next step.

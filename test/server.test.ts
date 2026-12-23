@@ -33,10 +33,10 @@ afterAll(async () => {
 });
 
 describe("tools", () => {
-  it("lists the nine tools", async () => {
+  it("lists the eight tools", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["get_app", "get_entry", "get_image", "get_record", "get_snippet_code", "list_apps", "list_tags", "open_ui_guide", "search"].sort(),
+      ["get_app", "get_entry", "get_image", "get_record", "list_apps", "list_tags", "open_ui_guide", "search"].sort(),
     );
   });
 
@@ -47,18 +47,26 @@ describe("tools", () => {
     expect(r.text).toContain("[measurements](#measurements)");
   });
 
-  it("search returns ranked entries with ids", async () => {
+  it("search returns ranked entries with reference codes and legacy ids", async () => {
     const r = await call("search", { query: "carousel" });
     expect(r.isError).toBeFalsy();
     expect(r.text).toMatch(/2 matches/);
-    expect(r.text.indexOf("shots/2202")).toBeLessThan(r.text.indexOf("shots/0016"));
+    expect(r.text).toContain("**1641945550** (shots/2202)");
+    expect(r.text.indexOf("1641945550")).toBeLessThan(r.text.indexOf("1000000016"));
     expect(r.text).toContain("Horizontal swiping carousel to pick a companion.");
-    expect(r.text).not.toContain("shots/0099");
+    expect(r.text).not.toContain("1000000099");
   });
 
-  it("list_apps filters APPS.md rows and drops the icon column", async () => {
+  it("search filters by a section given as text", async () => {
+    const r = await call("search", { section: "appsites" });
+    expect(r.text).toContain("**3000000100**");
+    expect(r.text).toMatch(/1 matches/);
+  });
+
+  it("list_apps filters APPS.md rows by header columns and drops the icon column", async () => {
     const r = await call("list_apps", { category: "finance" });
-    expect(r.text).toContain(`[Atlas Bank](${BLOB}browse/app-atlas-bank-22222222.md)`);
+    expect(r.text).toContain(`[Atlas Bank](${BLOB}browse/app-atlas-bank-22222222.md) | 4000000002 | Finance`);
+    expect(r.text).toContain("App | Reference | Category | Design | Entries");
     expect(r.text).not.toContain("Acme Health");
     expect(r.text).not.toContain("<img");
     expect(r.text).toMatch(/1 of 1 apps/);
@@ -76,7 +84,7 @@ describe("tools", () => {
     for (const name of ["acme health", "Health"]) {
       const r = await call("get_app", { name });
       expect(r.text).toContain("# Acme Health");
-      expect(r.text).toContain(`(${BLOB}guides/shots/0016/DESIGN.md)`);
+      expect(r.text).toContain(`(${BLOB}guides/references/1000000016/DESIGN.md)`);
     }
     const bad = await call("get_app", { name: "zzz" });
     expect(bad.isError).toBe(true);
@@ -84,66 +92,75 @@ describe("tools", () => {
   });
 
   it("get_entry returns the guide plus pointers to media and record", async () => {
-    const r = await call("get_entry", { id: "shots/2202" });
-    expect(r.text).toContain("# Shots 2202 · Acme Persona Carousel");
+    const r = await call("get_entry", { id: "1641945550" });
+    expect(r.text).toContain("# Shots 1641945550 · Acme Persona Carousel");
+    expect(r.text).toContain(`[Acme Health](${BLOB}guides/apps/acme-health-11111111/DESIGN.md)`);
+    expect(r.text).toContain("Reference code: 1641945550 (legacy shots/2202)");
     expect(r.text).toContain(`${RAW}library/by-app/Acme%20Health/shots/2202-acme-persona-carousel/image-0.png`);
     expect(r.text).toContain(`${RAW}library/by-app/Acme%20Health/shots/2202-acme-persona-carousel/video.mp4`);
-    expect(r.text).toContain('get_record("shots/2202")');
-    expect(r.text).toContain('get_image("shots/2202", 0)');
+    expect(r.text).toContain('get_record("1641945550")');
+    expect(r.text).toContain('get_image("1641945550", 0)');
     expect(r.text).not.toContain("cdn.example");
   });
 
-  it("get_entry resolves ids without leading zeros and rejects unknown or denied ones", async () => {
-    expect((await call("get_entry", { id: "shots/16" })).text).toContain("# Shots 0016");
-    expect((await call("get_entry", { id: "shots/9999" })).isError).toBe(true);
+  it("get_entry resolves legacy ids, with or without leading zeros, and rejects unknown or denied ones", async () => {
+    expect((await call("get_entry", { id: "shots/2202" })).text).toContain("# Shots 1641945550");
+    expect((await call("get_entry", { id: "shots/16" })).text).toContain("# Shots 1000000016");
+    const unknown = await call("get_entry", { id: "shots/9999" });
+    expect(unknown.isError).toBe(true);
+    expect(unknown.text).toContain("ten-digit reference codes");
     expect((await call("get_entry", { id: "shots/0099" })).isError).toBe(true);
+    expect((await call("get_entry", { id: "1000000099" })).isError).toBe(true);
+  });
+
+  it("get_entry builds a summary when an entry has no guide", async () => {
+    const r = await call("get_entry", { id: "motion/199" });
+    expect(r.isError).toBeFalsy();
+    expect(r.text).toContain("# Glow Studio Brand Reel");
+    expect(r.text).toContain("2000000199 · motion/199");
+  });
+
+  it("omits the reference-code line and legacy suffix for entries without a code", async () => {
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "openui-old-"));
+    const old = path.join(dir2, "repo");
+    fs.cpSync(REPO, old, { recursive: true });
+    const f = path.join(old, "library/index/shots.json");
+    fs.writeFileSync(f, JSON.stringify(JSON.parse(fs.readFileSync(f, "utf8")).map(({ reference_code, ...r }: { reference_code: string }) => r)));
+    const srv = createServer(createContext({ OPEN_UI_SOURCE: old, OPEN_UI_CACHE_DIR: path.join(dir2, "cache") }, { entries: [], apps: [] }));
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const c = new Client({ name: "old", version: "0" });
+    await Promise.all([srv.connect(a), c.connect(b)]);
+    try {
+      const r = (await c.callTool({ name: "get_entry", arguments: { id: "shots/0016" } })) as { content: Part[] };
+      const t = r.content.map((x) => x.text ?? "").join("\n");
+      expect(t).toContain('get_record("shots/0016")');
+      expect(t).not.toContain("Reference code:");
+      const s = (await c.callTool({ name: "search", arguments: { query: "onboarding" } })) as { content: Part[] };
+      expect(s.content[0].text).toContain("- **shots/0016** · ");
+    } finally {
+      await c.close();
+      fs.rmSync(dir2, { recursive: true, force: true });
+    }
   });
 
   it("get_record returns the cleaned upstream record", async () => {
-    const r = await call("get_record", { id: "snippets/40" });
-    expect(r.text).toContain('"Short Description": "Pressing swells the plus button."');
-    expect(r.text).not.toContain('"Embed"');
-  });
-
-  it("get_record points to get_snippet_code instead of repeating the source three times", async () => {
-    const r = await call("get_record", { id: "snippets/040" });
-    expect(r.text).not.toContain("// full code");
-    expect(r.text).not.toContain("with PRO");
-    for (const k of ["Code", "Pro", "Free"]) expect(r.text).toContain(`"${k}": "(Swift source: get_snippet_code(\\"snippets/040\\"))"`);
+    const r = await call("get_record", { id: "shots/2202" });
+    expect(r.text).toContain('"reference_code": "1641945550"');
+    expect(r.text).toContain('"Prompt": "Build a carousel."');
+    expect(r.text).not.toContain("media-controller");
   });
 
   it("get_image labels the type from the bytes, not the extension", async () => {
-    const r = await call("get_image", { id: "snippets/040" });
+    const r = await call("get_image", { id: "3000000100" });
     expect(r.content.find((c) => c.type === "image")!.mimeType).toBe("image/jpeg");
   });
 
-  it("get_snippet_code returns the full Swift source", async () => {
-    const r = await call("get_snippet_code", { id: "snippets/040" });
-    expect(r.text).toContain("struct PlusButtonPop");
-    expect(r.text).toContain("Inspect code before integrating it.");
-    expect((await call("get_snippet_code", { id: "shots/2202" })).isError).toBe(true);
-  });
-
   it("get_image returns the poster as an image with its notes", async () => {
-    const r = await call("get_image", { id: "shots/2202" });
+    const r = await call("get_image", { id: "1641945550" });
     const img = r.content.find((c) => c.type === "image")!;
     expect(img.mimeType).toBe("image/png");
     expect(Buffer.from(img.data!, "base64").subarray(1, 4).toString()).toBe("PNG");
     expect(r.text).toContain("Poster notes");
-    expect((await call("get_image", { id: "shots/2202", index: 5 })).isError).toBe(true);
-  });
-});
-
-describe("record cache isolation", () => {
-  it("get_record does not alter the cached record used by get_snippet_code", async () => {
-    const src = path.join(REPO, "library/by-app/Acme Health/snippets/040-acme-plus-button-pop/source.swift");
-    fs.renameSync(src, src + ".hidden");
-    try {
-      await call("get_record", { id: "snippets/040" });
-      const r = await call("get_snippet_code", { id: "snippets/040" });
-      expect(r.text).toContain("// full code");
-    } finally {
-      fs.renameSync(src + ".hidden", src);
-    }
+    expect((await call("get_image", { id: "1641945550", index: 5 })).isError).toBe(true);
   });
 });

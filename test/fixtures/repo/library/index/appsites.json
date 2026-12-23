@@ -1,2 +1,3 @@
-[{"section":"appsites","id":"100","title":"Snow Wipe Reveal","app":"Glow Studio","Category":null,"Interaction":[],"motion_tags":[],
-  "fields":{"Short Description":"A drag gesture wipes snow to reveal content."},"media":[]}]
+[{"section":"appsites","id":"100","title":"Snow Wipe Reveal","app":"Glow Studio","Category":"Entertainment","Interaction":["Drag","Reveal"],"motion_tags":[],
+  "fields":{"Meta Description":"A drag gesture wipes snow to reveal content."},
+  "media":[{"url":"","file":"by-app/Glow Studio/appsites/100-snow-wipe/image-0.png"}],"reference_code":"3000000100"}]

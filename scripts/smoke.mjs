@@ -27,20 +27,22 @@ async function step(name, args, check) {
   return { r, txt };
 }
 
-const s = await step("search", { query: "swipe carousel picker" }, (_r, t) => /\*\*shots\/\d+\*\*/.test(t));
-const first = /\*\*([a-z]+\/[\w-]+)\*\*/.exec(s.txt)[1];
-await step("get_entry", { id: first }, (_r, t) => t.includes("## Behavior") || t.startsWith("[Open UI]"));
+const s = await step("search", { query: "swipe carousel picker" }, (_r, t) => /\*\*\d{10}\*\* \(shots\/\d+\)/.test(t));
+const first = /\*\*(\d{10})\*\*/.exec(s.txt)[1];
+await step("get_entry", { id: first }, (_r, t) => t.includes("## Behavior") && t.includes(`get_record("${first}")`));
 await step("get_image", { id: first }, (r) => r.content.some((c) => c.type === "image"));
-await step("get_record", { id: first }, (_r, t) => t.includes('"section"'));
-await step("search", { section: "snippets", tags: ["Tap"], limit: 3 }, (_r, t) => t.includes("snippets/"));
-await step("get_snippet_code", { id: "snippets/169" }, (_r, t) => t.includes("import SwiftUI"));
+await step("get_record", { id: first }, (_r, t) => t.includes(`"reference_code": "${first}"`));
+await step("get_entry", { id: "shots/2202" }, (_r, t) => t.includes("Reference code: 1641945550"));
+await step("get_entry", { id: "1641945550" }, (_r, t) => t.includes("Bevel Personality Picker"));
+for (const section of ["motion", "appsites", "apps"]) {
+  const r = await step("search", { section, limit: 1 }, (_r, t) => /\*\*\d{10}\*\*/.test(t));
+  const code = /\*\*(\d{10})\*\*/.exec(r.txt)?.[1];
+  if (code) await step("get_entry", { id: code }, (_r, t) => t.includes(`Reference code: ${code}`));
+}
 await step("get_app", { name: "bevel" }, (_r, t) => t.includes("# Bevel"));
-await step("list_apps", { category: "Finance", limit: 5 }, (_r, t) => /of \d+ apps/.test(t));
+await step("list_apps", { category: "Finance", limit: 5 }, (_r, t) => /of \d+ apps/.test(t) && t.includes("| Reference |"));
 await step("list_tags", {}, (_r, t) => t.includes("# Interaction tags"));
 await step("open_ui_guide", {}, (_r, t) => t.includes("# Open UI for agents"));
-await step("get_image", { id: "snippets/169" }, (r) => r.content.some((c) => c.type === "image" && c.mimeType === "image/jpeg"));
-await step("get_record", { id: "snippets/169" }, (_r, t) => t.length < 15000 && t.includes("get_snippet_code"));
-await step("get_image", { id: "storyboards/067", index: 2 }, (r) => r.content.some((c) => c.type === "image"));
 
 await client.close();
 fs.rmSync(cache, { recursive: true, force: true });

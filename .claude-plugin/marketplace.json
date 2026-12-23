@@ -8,8 +8,8 @@
     {
       "name": "open-ui",
       "source": "./plugin",
-      "description": "Open UI for agents: search 2,500+ recorded UI interactions from 500+ apps (21ar/open-ui), read their DESIGN.md guides, frames and Swift snippets, and adapt them to your project.",
-      "version": "0.1.0"
+      "description": "Open UI for agents: search 2,400+ recorded UI interactions from 500+ apps (21ar/open-ui), read their DESIGN.md guides and frames, and adapt them to your project.",
+      "version": "0.2.0"
     }
   ]
 }

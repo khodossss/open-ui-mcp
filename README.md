@@ -1,6 +1,6 @@
 # open-ui-mcp
 
-**Open UI for AI agents.** An MCP server and an agent skill for [Open UI](https://github.com/21ar/open-ui), a library of 2,500+ recorded UI interactions from 500+ apps. Your agent searches it, reads the `DESIGN.md` guides, looks at the frames, reads Swift snippets, and adapts the pattern to your project's own components and design tokens.
+**Open UI for AI agents.** An MCP server and an agent skill for [Open UI](https://github.com/21ar/open-ui), a library of 2,400+ recorded UI interactions from 500+ apps. Your agent searches it, reads the `DESIGN.md` guides, looks at the frames, and adapts the pattern to your project's own components and design tokens.
 
 Everything is served live from [21ar/open-ui](https://github.com/21ar/open-ui): this package contains no Open UI data. See [NOTICE](NOTICE).
 
@@ -47,14 +47,13 @@ Without the plugin, give the agent the skill text from [`plugin/skills/open-ui/S
 | `get_app` | An app's `DESIGN.md` guide |
 | `get_entry` | An entry's `DESIGN.md` guide, plus image indices, video link and record pointer |
 | `get_record` | The entry's record from `library/index`, without player HTML |
-| `get_snippet_code` | A snippet's full Swift source |
-| `get_image` | A poster or storyboard frame as an image, with its image notes |
+| `get_image` | An entry's poster or other image, with its image notes |
 
-Entry ids are the section and ID together, as upstream uses them: `shots/2202`, `snippets/040`, `storyboards/067`. Missing leading zeros are tolerated.
+Entries are identified by upstream's ten-digit reference codes, e.g. `1641945550`. Legacy section/ID ids such as `shots/2202` still resolve; missing leading zeros are tolerated. Sections are read from upstream's `guides/index.json`, so a collection added or removed upstream does not break the server.
 
 ## How it works
 
-- The first call downloads the upstream indexes (about 26 MB), builds a compact catalog and caches it; later calls answer from the cache. Guides and images are fetched on demand and cached too.
+- The first call downloads the upstream indexes (about 21 MB), builds a compact catalog and caches it; later calls answer from the cache. Guides and images are fetched on demand and cached too.
 - Cached files are revalidated with ETags after 24 hours. If GitHub is unreachable, cached data is served and the answer says so.
 - Media comes only from the upstream repository, never from third-party CDNs listed in the records.
 

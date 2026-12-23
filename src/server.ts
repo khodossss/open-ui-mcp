@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { CatalogStore, SECTIONS } from "./catalog.js";
+import { CatalogStore, KNOWN_SECTIONS } from "./catalog.js";
 import { loadConfig } from "./config.js";
 import { loadDenylist, type Denylist } from "./denylist.js";
 import { Source } from "./source.js";
@@ -29,17 +29,20 @@ async function run(fn: () => Promise<t.ToolResult>): Promise<t.ToolResult> {
   }
 }
 
-const id = z.string().describe('Entry id: section and ID together, e.g. "shots/2202", "snippets/040", "storyboards/067". Preserve leading zeros.');
+const id = z
+  .string()
+  .describe('Ten-digit reference code, e.g. "1641945550". A legacy section/ID such as "shots/2202" also works (preserve leading zeros).');
 
 export function createServer(ctx: t.Ctx): McpServer {
   const server = new McpServer(
     { name: "open-ui", version: packageVersion() },
     {
       instructions:
-        "Open UI (21ar/open-ui) is a library of 2,500+ UI interactions from 500+ apps for designers and AI agents. " +
+        "Open UI (21ar/open-ui) is a library of 2,400+ UI interactions from 500+ apps for designers and AI agents. " +
         "Use it to decide how an interface should respond to input: find references with search, list_apps or list_tags, " +
         "read the app guide (get_app) and the entry guide (get_entry), look at the frames (get_image), then adapt the pattern " +
-        "to the user's own components and design tokens. open_ui_guide returns the full agent manual (AI.md).",
+        "to the user's own components and design tokens. Entries are identified by ten-digit reference codes. " +
+        "open_ui_guide returns the full agent manual (AI.md).",
     },
   );
   const ro = { readOnlyHint: true, openWorldHint: true };
@@ -58,10 +61,10 @@ export function createServer(ctx: t.Ctx): McpServer {
     "search",
     {
       description:
-        "Search Open UI entries (shots, snippets, motion, storyboards, appsites) by words in title, interaction tags, app and short description. Filter by section, tags (all must match, e.g. Swipe, Carousel, Spring Physics), app or category. Returns ids for get_entry.",
+        "Search Open UI entries (shots, motion, appsites, apps) by words in title, interaction tags, app and short description. Filter by section, tags (all must match, e.g. Swipe, Carousel, Spring Physics), app or category. Returns reference codes for get_entry.",
       inputSchema: {
         query: z.string().optional().describe("Words to match, e.g. 'swipe carousel picker'"),
-        section: z.enum(SECTIONS).optional(),
+        section: z.string().optional().describe(`Collection, e.g. ${KNOWN_SECTIONS.join(", ")}`),
         tags: z.array(z.string()).optional().describe("Interaction tags that must all be present"),
         app: z.string().optional().describe("Exact app name, e.g. 'Bevel'"),
         category: z.string().optional().describe("App Store category, e.g. 'Health & Fitness'"),
@@ -75,7 +78,7 @@ export function createServer(ctx: t.Ctx): McpServer {
   server.registerTool(
     "list_apps",
     {
-      description: "Browse apps from APPS.md (name, category, guide, entry count). Filter by part of the name or by category; paged.",
+      description: "Browse apps from APPS.md (name, reference code, category, guide, entry count). Filter by part of the name or by category; paged.",
       inputSchema: {
         query: z.string().optional(),
         category: z.string().optional(),
@@ -125,20 +128,10 @@ export function createServer(ctx: t.Ctx): McpServer {
   );
 
   server.registerTool(
-    "get_snippet_code",
-    {
-      description: "The full Swift source of a snippet (snippets/* only). Read it, then translate the behavior to the project's framework.",
-      inputSchema: { id },
-      annotations: ro,
-    },
-    (a) => run(() => t.getSnippetCode(ctx, a.id)),
-  );
-
-  server.registerTool(
     "get_image",
     {
       description:
-        "Look at an entry's image: index 0 is the poster (first displayed frame); storyboards also have frames S1, S2… in order. Returns the image and its image notes.",
+        "Look at an entry's image: index 0 is the poster (first displayed frame); some entries have more images in order. Returns the image and its image notes.",
       inputSchema: { id, index: z.number().int().min(0).optional().describe("Image index from get_entry; default 0") },
       annotations: ro,
     },

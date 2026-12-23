@@ -3,33 +3,46 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CatalogStore, buildCatalog, cleanRecord, resolveKey, search, suggest, SECTIONS } from "../src/catalog.js";
-import { Source } from "../src/source.js";
+import { CatalogStore, buildCatalog, cleanRecord, resolveKey, search, sectionsOf, suggest } from "../src/catalog.js";
+import { Source, SourceError } from "../src/source.js";
 import type { Config } from "../src/config.js";
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "repo");
 const read = (p: string) => JSON.parse(fs.readFileSync(path.join(REPO, p), "utf8"));
-const indexes = Object.fromEntries(SECTIONS.map((s) => [s, read(`library/index/${s}.json`)]));
 const guides = read("guides/index.json");
+const SECTIONS = sectionsOf(guides);
+const indexes = Object.fromEntries(SECTIONS.map((s) => [s, read(`library/index/${s}.json`)]));
 const deny = { entries: ["shots/0099"], apps: [] };
 const cat = buildCatalog(indexes, guides, deny);
 
+describe("sectionsOf", () => {
+  it("takes the sections upstream indexes, known ones first", () => {
+    expect(SECTIONS).toEqual(["shots", "motion", "appsites", "apps"]);
+    expect(sectionsOf({ ...guides, legacy_entries: { "zines/1": "x", "shots/1": "y" } })).toEqual(["shots", "zines"]);
+    expect(sectionsOf({ apps: {}, entries: {}, images: {} })).toEqual(["shots", "motion", "appsites", "apps"]);
+  });
+});
+
 describe("buildCatalog", () => {
-  it("keeps one entry per record across the five sections, minus the denylist", () => {
-    expect(cat.entries.map((e) => e.key).sort()).toEqual(
-      ["appsites/100", "motion/199", "shots/0016", "shots/2202", "snippets/040", "storyboards/067"].sort(),
-    );
+  it("keys entries by reference code, minus the denylist", () => {
+    expect(cat.entries.map((e) => e.key).sort()).toEqual(["1000000016", "1641945550", "2000000199", "3000000100", "4000000001"]);
+  });
+  it("matches the denylist by reference code too", () => {
+    const c = buildCatalog(indexes, guides, { entries: ["1641945550"], apps: [] });
+    expect(c.byKey.has("1641945550")).toBe(false);
+    expect(c.byKey.has("1000000099")).toBe(true);
   });
   it("reduces records to upstream fields with repo media paths", () => {
-    const e = cat.byKey.get("shots/2202")!;
+    const e = cat.byKey.get("1641945550")!;
     expect(e).toMatchObject({
+      legacy: "shots/2202",
       section: "shots",
       id: "2202",
       title: "Acme Persona Carousel",
       app: "Acme Health",
       category: "Health & Fitness",
       description: "Horizontal swiping carousel to pick a companion.",
-      guide: "guides/shots/2202/DESIGN.md",
+      guide: "guides/references/1641945550/DESIGN.md",
     });
     expect(e.tags).toContain("Carousel");
     expect(e.media).toEqual([
@@ -37,9 +50,18 @@ describe("buildCatalog", () => {
       "library/by-app/Acme Health/shots/2202-acme-persona-carousel/video.mp4",
     ]);
   });
-  it("uses motion_tags and falls back to Meta Description", () => {
-    expect(cat.byKey.get("motion/199")!.tags).toEqual(["3D", "Logo", "Brand Identity"]);
-    expect(cat.byKey.get("storyboards/067")!.description).toBe("Storyboard of a card swiped into a bucket.");
+  it("uses motion_tags and falls back to Meta Description, then Intro", () => {
+    expect(cat.byKey.get("2000000199")!.tags).toEqual(["3D", "Logo", "Brand Identity"]);
+    expect(cat.byKey.get("3000000100")!.description).toBe("A drag gesture wipes snow to reveal content.");
+    expect(cat.byKey.get("4000000001")!.description).toBe("Acme Health interactions.");
+  });
+  it("falls back to section/ID keys for records without a reference code", () => {
+    const old = buildCatalog(
+      { shots: [{ id: "0016", title: "Old", app: "A", fields: {}, media: [] }] },
+      { apps: {}, entries: { "shots/0016": "guides/shots/0016/DESIGN.md" }, images: {} },
+      { entries: [], apps: [] },
+    );
+    expect(old.byKey.get("shots/0016")!.guide).toBe("guides/shots/0016/DESIGN.md");
   });
   it("drops denylisted apps", () => {
     const c = buildCatalog(indexes, guides, { entries: [], apps: ["glow studio"] });
@@ -48,48 +70,48 @@ describe("buildCatalog", () => {
 });
 
 describe("cleanRecord", () => {
-  it("strips player HTML and unwraps Framer code blocks", () => {
-    const r = cleanRecord(read("library/index/snippets.json")[0]);
-    expect(r.fields.Embed).toBeUndefined();
-    expect(r.fields.Pro).toBe("import SwiftUI\n// full code");
-    expect(r.fields.Free).toContain("with PRO");
-    expect(r.fields.Code).toBe("import SwiftUI\n// full code");
-    const s = cleanRecord(read("library/index/storyboards.json")[0]);
-    expect(s.fields["Embed Visible"]).toBeUndefined();
-    expect(s.fields["Shot Player"]).toBeUndefined();
+  it("strips player HTML without touching the cached original", () => {
+    const rec = read("library/index/shots.json")[0];
+    const r = cleanRecord(rec);
+    expect(r.fields["player.style"]).toBeUndefined();
+    expect(r.fields.Prompt).toBe("Build a carousel.");
+    expect(rec.fields["player.style"]).toBeDefined();
   });
 });
 
 describe("search", () => {
   it("ranks title hits first and counts all matches", () => {
     const r = search(cat, { query: "carousel" });
-    expect(r.results[0].key).toBe("shots/2202");
+    expect(r.results[0].key).toBe("1641945550");
     expect(r.total).toBe(2);
   });
   it("requires every tag in the filter, case-insensitively", () => {
-    expect(search(cat, { tags: ["swipe", "TAP"] }).results.map((e) => e.key)).toEqual(["shots/2202"]);
+    expect(search(cat, { tags: ["swipe", "TAP"] }).results.map((e) => e.key)).toEqual(["1641945550"]);
   });
   it("filters by section, app and category", () => {
-    expect(search(cat, { section: "snippets" }).results.map((e) => e.key)).toEqual(["snippets/040"]);
-    expect(search(cat, { app: "glow studio" }).total).toBe(3);
-    expect(search(cat, { category: "entertainment" }).results.map((e) => e.key)).toEqual(["storyboards/067"]);
+    expect(search(cat, { section: "Motion" }).results.map((e) => e.key)).toEqual(["2000000199"]);
+    expect(search(cat, { app: "glow studio" }).total).toBe(2);
+    expect(search(cat, { category: "entertainment" }).results.map((e) => e.key)).toEqual(["3000000100"]);
   });
-  it("caps the limit at 50 and returns nothing for no match", () => {
+  it("caps the limit and returns nothing for no match", () => {
     expect(search(cat, { query: "zzzz" }).total).toBe(0);
     expect(search(cat, { limit: 1 }).results).toHaveLength(1);
   });
 });
 
 describe("resolveKey / suggest", () => {
-  it("accepts exact keys, other separators and missing leading zeros", () => {
-    expect(resolveKey(cat, "shots/2202")).toBe("shots/2202");
-    expect(resolveKey(cat, "Shots 16")).toBe("shots/0016");
-    expect(resolveKey(cat, "snippets/40")).toBe("snippets/040");
+  it("accepts reference codes and legacy section/ID with any separator or missing leading zeros", () => {
+    expect(resolveKey(cat, " 1641945550 ")).toBe("1641945550");
+    expect(resolveKey(cat, "shots/2202")).toBe("1641945550");
+    expect(resolveKey(cat, "Shots 16")).toBe("1000000016");
+    expect(resolveKey(cat, "apps/x_acme")).toBe("4000000001");
     expect(resolveKey(cat, "shots/9999")).toBeNull();
+    expect(resolveKey(cat, "9999999999")).toBeNull();
     expect(resolveKey(cat, "nonsense")).toBeNull();
   });
   it("suggests nearby keys", () => {
-    expect(suggest(cat, "carousel")).toContain("shots/2202");
+    expect(suggest(cat, "carousel")).toContain("1641945550");
+    expect(suggest(cat, "16419455")).toEqual(["1641945550"]);
   });
 });
 
@@ -98,20 +120,49 @@ describe("CatalogStore", () => {
   beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), "openui-cat-"))));
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  it("builds lazily from the source and serves cleaned records", async () => {
-    const cfg: Config = {
-      source: { kind: "local", root: REPO },
-      links: { rawBase: "r/", blobBase: "b/" },
-      cacheDir: dir,
-      ttlMs: 60_000,
-    };
+  const local = (): Config => ({
+    source: { kind: "local", root: REPO },
+    links: { rawBase: "r/", blobBase: "b/" },
+    cacheDir: dir,
+    ttlMs: 60_000,
+  });
+
+  it("builds lazily from the source and serves cleaned records by reference code", async () => {
+    const cfg = local();
     const store = new CatalogStore(new Source(cfg), cfg, { entries: [], apps: [] });
     const [a, b] = await Promise.all([store.get(), store.get()]);
     expect(a).toBe(b);
-    expect(a.byKey.has("shots/0099")).toBe(true);
-    const rec = await store.record("snippets/040");
-    expect(rec.fields.Pro).toBe("import SwiftUI\n// full code");
-    expect(await store.record("shots/7777")).toBeNull();
+    expect(a.byKey.has("1000000099")).toBe(true);
+    const rec = await store.record("1641945550");
+    expect(rec.fields.Prompt).toBe("Build a carousel.");
+    expect(rec.fields["player.style"]).toBeUndefined();
+    expect(await store.record("7777777777")).toBeNull();
+  });
+
+  it("skips a section whose index upstream no longer has", async () => {
+    const cfg = local();
+    const real = new Source(cfg);
+    const src = {
+      cacheId: "gone",
+      text: async (p: string) => {
+        if (p === "library/index/motion.json") throw new SourceError("Not found in Open UI: motion.json", true);
+        return real.text(p);
+      },
+    } as unknown as Source;
+    const c = await new CatalogStore(src, cfg, { entries: [], apps: [] }).get();
+    expect(c.sections).toEqual(["shots", "appsites", "apps"]);
+    expect(c.byKey.has("1641945550")).toBe(true);
+  });
+
+  it("still fails when upstream is unreachable and nothing is cached", async () => {
+    const cfg = local();
+    const src = {
+      cacheId: "down",
+      text: async () => {
+        throw new SourceError("Cannot reach Open UI at x: timeout");
+      },
+    } as unknown as Source;
+    await expect(new CatalogStore(src, cfg, { entries: [], apps: [] }).get()).rejects.toThrow(/Cannot reach/);
   });
 });
 
@@ -154,5 +205,13 @@ describe("CatalogStore with stale upstream data", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("serves a catalog cached on disk by this version, keyed by reference code", async () => {
+    await new CatalogStore(fake(false), cfg(), { entries: [], apps: [] }).get();
+    const broken = { cacheId: "test", text: async () => Promise.reject(new Error("must not fetch")) } as unknown as Source;
+    const c = await new CatalogStore(broken, cfg(), { entries: [], apps: [] }).get();
+    expect(c.byLegacy.get("shots/2202")!.key).toBe("1641945550");
+    expect(c.sections).toEqual(["shots", "motion", "appsites", "apps"]);
   });
 });
