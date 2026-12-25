@@ -11,6 +11,8 @@ The `open-ui` MCP server serves the collection live from [21ar/open-ui](https://
 
 ## Find a precise reference
 
+Read the code you will change, then look up at least one reference with `search` before the first edit. The `open-ui` tools may be deferred: load them first. If the tool search says the server is still connecting, search again, up to three times. If it stays unavailable or nothing matches, say so and continue without a reference.
+
 1. Start with apps (`list_apps`, `get_app`) for product behavior, or tags (`list_tags`, `search` with `tags`) for a gesture, component or effect. For a direct lookup, use `search` with words, `section`, `app` or `category`.
 2. Read the app guide (`get_app`) for priorities and recurring patterns. Pick one close match for the interaction and one example that handles a different constraint. Prefer the same input method and surface size as the target.
 3. Open the entry guide (`get_entry`) for the recording, sampled states and implementation checks. Look at its images with `get_image`. Most entries have only a poster, the first frame, which may precede the interaction. If it does not show the component, choose another match or rely on the guide and its video link, and do not describe states you have not seen.
