@@ -1,0 +1,25 @@
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --text: #1d1c1a;
+  --muted: #6d6a64;
+  --accent: #3b5bdb;
+  --danger: #c92a2a;
+  --radius: 12px;
+  --space: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
+.app { max-width: 480px; margin: 0 auto; padding: var(--space); }
+.tabs { display: flex; gap: 8px; margin-bottom: var(--space); }
+.tab { flex: 1; padding: 12px; border: 0; background: none; color: var(--muted); font: inherit; }
+.tab.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+.list { list-style: none; margin: 0 0 var(--space); padding: 0; }
+.row { display: flex; align-items: center; gap: 12px; padding: var(--space); margin-bottom: 8px; background: var(--surface); border-radius: var(--radius); }
+.row .name { flex: 1; }
+.row .streak { color: var(--muted); }
+.primary { width: 100%; padding: 14px; border: 0; border-radius: var(--radius); background: var(--accent); color: #fff; font: inherit; }
+.sheet { position: fixed; inset: 0; background: rgb(0 0 0 / 0.4); }
+.sheet[hidden] { display: none; }
+.sheet-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px; background: var(--surface); border-radius: 20px 20px 0 0; }
+.sheet-body input { width: 100%; padding: 12px; margin-bottom: 12px; font: inherit; }

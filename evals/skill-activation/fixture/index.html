@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Habits</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <h1>Habits</h1>
+    <nav class="tabs">
+      <button class="tab active" data-tab="today">Today</button>
+      <button class="tab" data-tab="history">History</button>
+    </nav>
+    <section id="today" class="panel">
+      <ul id="habit-list" class="list"></ul>
+      <button id="open-sheet" class="primary">Add habit</button>
+    </section>
+    <section id="history" class="panel" hidden>
+      <div id="history-content"></div>
+    </section>
+  </main>
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-body">
+      <h2>New habbit</h2>
+      <input id="habit-name" placeholder="Name">
+      <button id="save-habit" class="primary">Save</button>
+      <button id="close-sheet">Close</button>
+    </div>
+  </div>
+  <script src="dates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

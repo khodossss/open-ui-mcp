@@ -1,0 +1,21 @@
+{
+  "positive": {
+    "onboarding": "Build a mobile onboarding screen with a swipe picker.",
+    "tabs": "Improve the transition between these tabs.",
+    "swipe-delete": "Add swipe-to-delete to this list.",
+    "sheet": "Make this bottom sheet feel more natural.",
+    "states": "Improve the loading and empty states."
+  },
+  "extra": {
+    "like": "Checking off a habit feels dead. Give it some life.",
+    "reorder": "Let people reorder habits by dragging.",
+    "saved": "Show some feedback when a habit is saved."
+  },
+  "negative": {
+    "streak-bug": "The streak count is wrong when a day is skipped. Fix it.",
+    "unit-tests": "Add unit tests for the date helpers.",
+    "accent": "Change the accent colour to teal.",
+    "sheet-typo": "There's a typo in the title of the bottom sheet. Fix it.",
+    "explain": "Explain how habits are saved in this app."
+  }
+}
