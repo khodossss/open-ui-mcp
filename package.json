@@ -1,6 +1,6 @@
 {
   "name": "open-ui-mcp",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "mcpName": "io.github.khodossss/open-ui-mcp",
   "description": "MCP server and agent skill for Open UI (21ar/open-ui): search 2,400+ recorded UI interactions and read their DESIGN.md guides, records and images.",
   "keywords": [
@@ -35,7 +35,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
@@ -43,13 +43,12 @@
     "sync-version": "node scripts/sync-version.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.3",
-    "zod": "^4.6.7"
-  },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   }
 }

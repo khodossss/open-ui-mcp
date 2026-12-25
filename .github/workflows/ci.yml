@@ -21,8 +21,24 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/handshake.mjs
+      - &fingerprint
+        name: Fingerprint of dist (the same on every OS and Node version)
+        shell: bash
+        run: cat dist/* | sha256sum
+      - &packed
+        name: Start the packed tarball from an empty folder
+        shell: bash
+        run: |
+          npm pack
+          mkdir "$RUNNER_TEMP/clean"
+          npm install --prefix "$RUNNER_TEMP/clean" --no-audit --no-fund ./open-ui-mcp-*.tgz
+          test "$(ls "$RUNNER_TEMP/clean/node_modules")" = open-ui-mcp
+          node scripts/handshake.mjs "$RUNNER_TEMP/clean/node_modules/open-ui-mcp/dist/cli.js"
   runtime-node20:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,3 +51,23 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/handshake.mjs
+      - *packed
+  # Live check against 21ar/open-ui. Informational: an upstream or network problem must not block a pull request.
+  smoke:
+    continue-on-error: true
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - *fingerprint
+      - *packed
+      - shell: bash
+        run: node scripts/smoke.mjs "$RUNNER_TEMP/clean/node_modules/open-ui-mcp/dist/cli.js"
