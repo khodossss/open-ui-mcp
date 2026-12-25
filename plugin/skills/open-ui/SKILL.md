@@ -1,6 +1,6 @@
 ---
 name: open-ui
-description: Design and build UI interactions from real recorded references in Open UI (21ar/open-ui) — 2,400+ interactions from 500+ apps with DESIGN.md guides and frames. Use when designing or implementing an interaction, animation, gesture, transition, onboarding, carousel, picker, sheet, button press, loading or empty state, or any "how should this respond to input" question, and whenever the user mentions Open UI.
+description: Use before adding, building, changing or polishing how a UI moves or responds to input, even when the request is short and names no reference - gestures, swipes, drags, transitions, tabs, sheets, pickers, carousels, onboarding, button feedback, loading and empty states. Finds recorded examples of the same interaction in real apps (Open UI, 2,400+ interactions) to adapt to the project. Also use when the user mentions Open UI. Skip for copy, colour-only, data, logic and test changes.
 ---
 
 # Open UI for agents

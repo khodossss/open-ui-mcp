@@ -40,6 +40,13 @@ describe("tools", () => {
     );
   });
 
+  it("gives every tool a title and read-only, non-destructive hints (Claude directory policy 5.E)", async () => {
+    const { tools } = await client.listTools();
+    for (const t of tools) {
+      expect(t.annotations, t.name).toMatchObject({ title: expect.any(String), readOnlyHint: true, destructiveHint: false });
+    }
+  });
+
   it("open_ui_guide returns AI.md verbatim with absolute links", async () => {
     const r = await call("open_ui_guide");
     expect(r.text).toContain("# Open UI for agents");

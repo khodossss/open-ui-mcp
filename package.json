@@ -1,6 +1,7 @@
 {
   "name": "open-ui-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "mcpName": "io.github.khodossss/open-ui-mcp",
   "description": "MCP server and agent skill for Open UI (21ar/open-ui): search 2,400+ recorded UI interactions and read their DESIGN.md guides, records and images.",
   "keywords": [
     "mcp",

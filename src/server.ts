@@ -45,14 +45,14 @@ export function createServer(ctx: t.Ctx): McpServer {
         "open_ui_guide returns the full agent manual (AI.md).",
     },
   );
-  const ro = { readOnlyHint: true, openWorldHint: true };
+  const ro = (title: string) => ({ title, readOnlyHint: true, destructiveHint: false, openWorldHint: true });
 
   server.registerTool(
     "open_ui_guide",
     {
       description:
         "Open UI's agent manual (AI.md): how to find a precise reference, turn it into working UI (state, layout, motion, visual style, accessibility, resilience), how the measurements were taken, and what to report on completion.",
-      annotations: ro,
+      annotations: ro("Read the Open UI agent manual"),
     },
     () => run(() => t.openUiGuide(ctx)),
   );
@@ -70,7 +70,7 @@ export function createServer(ctx: t.Ctx): McpServer {
         category: z.string().optional().describe("App Store category, e.g. 'Health & Fitness'"),
         limit: z.number().int().min(1).max(50).optional().describe("Default 10"),
       },
-      annotations: ro,
+      annotations: ro("Search Open UI entries"),
     },
     (a) => run(() => t.searchTool(ctx, a)),
   );
@@ -85,14 +85,14 @@ export function createServer(ctx: t.Ctx): McpServer {
         offset: z.number().int().min(0).optional(),
         limit: z.number().int().min(1).max(200).optional().describe("Default 50"),
       },
-      annotations: ro,
+      annotations: ro("List Open UI apps"),
     },
     (a) => run(() => t.listApps(ctx, a)),
   );
 
   server.registerTool(
     "list_tags",
-    { description: "Interaction tags (gestures, components, effects) with entry counts, from browse/tags.md.", annotations: ro },
+    { description: "Interaction tags (gestures, components, effects) with entry counts, from browse/tags.md.", annotations: ro("List interaction tags") },
     () => run(() => t.listTags(ctx)),
   );
 
@@ -101,7 +101,7 @@ export function createServer(ctx: t.Ctx): McpServer {
     {
       description: "The app guide (DESIGN.md): priorities, interaction vocabulary, input and response, patterns to study, with links to its entries.",
       inputSchema: { name: z.string().describe("App name as in APPS.md; case-insensitive, a unique part of the name works") },
-      annotations: ro,
+      annotations: ro("Read an app guide"),
     },
     (a) => run(() => t.getApp(ctx, a.name)),
   );
@@ -112,7 +112,7 @@ export function createServer(ctx: t.Ctx): McpServer {
       description:
         "The entry guide (DESIGN.md) for a recording: behavior, video observations, interaction anatomy, implementation checks and image references, plus its media links.",
       inputSchema: { id },
-      annotations: ro,
+      annotations: ro("Read an entry guide"),
     },
     (a) => run(() => t.getEntry(ctx, a.id)),
   );
@@ -122,7 +122,7 @@ export function createServer(ctx: t.Ctx): McpServer {
     {
       description: "The entry's JSON record from library/index (all upstream fields: descriptions, prompt, tags, media), without player HTML.",
       inputSchema: { id },
-      annotations: ro,
+      annotations: ro("Read an entry record"),
     },
     (a) => run(() => t.getRecord(ctx, a.id)),
   );
@@ -133,7 +133,7 @@ export function createServer(ctx: t.Ctx): McpServer {
       description:
         "Look at an entry's image: index 0 is the poster (first displayed frame); some entries have more images in order. Returns the image and its image notes.",
       inputSchema: { id, index: z.number().int().min(0).optional().describe("Image index from get_entry; default 0") },
-      annotations: ro,
+      annotations: ro("View an entry image"),
     },
     (a) => run(() => t.getImage(ctx, a.id, a.index ?? 0)),
   );

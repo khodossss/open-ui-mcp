@@ -1,4 +1,5 @@
 // Live check against the real upstream repository: `npm run build && npm run smoke`.
+// Pass a path to check an installed package instead: `node scripts/smoke.mjs <folder>/node_modules/open-ui-mcp/dist/cli.js`.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -9,7 +10,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 const cache = fs.mkdtempSync(path.join(os.tmpdir(), "openui-smoke-"));
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [fileURLToPath(new URL("../dist/cli.js", import.meta.url))],
+  args: [process.argv[2] ?? fileURLToPath(new URL("../dist/cli.js", import.meta.url))],
   env: { ...process.env, OPEN_UI_CACHE_DIR: cache },
 });
 const client = new Client({ name: "smoke", version: "0" });

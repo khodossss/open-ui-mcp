@@ -1,4 +1,4 @@
-// Writes package.json's version into the plugin manifests, the marketplace and the .mcp.json pin.
+// Writes package.json's version into package-lock.json, the plugin manifests, the marketplace, the .mcp.json pin and server.json.
 import fs from "node:fs";
 
 const root = new URL("../", import.meta.url);
@@ -13,4 +13,12 @@ write(".claude-plugin/marketplace.json", m);
 const mcp = read("plugin/.mcp.json");
 mcp.mcpServers["open-ui"].args = ["-y", `open-ui-mcp@${version}`];
 write("plugin/.mcp.json", mcp);
+const lock = read("package-lock.json");
+lock.version = version;
+lock.packages[""].version = version;
+write("package-lock.json", lock);
+const server = read("server.json");
+server.version = version;
+server.packages = server.packages.map((x) => (x.identifier === "open-ui-mcp" ? { ...x, version } : x));
+write("server.json", server);
 console.log(`synced ${version}`);
