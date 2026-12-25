@@ -66,6 +66,12 @@ The skill does not install the server: it needs one of the setups above.
 
 The first start downloads the npm package and its dependencies, which can take longer than a client's startup timeout (20–50 seconds in our Windows tests). Reconnect the server or restart the client: later starts are faster. In Claude Code, reconnect with `/mcp`, or raise the limit with the `MCP_TIMEOUT` environment variable (milliseconds, e.g. `60000`).
 
+## Glama listing
+
+[![open-ui-mcp MCP server](https://glama.ai/mcp/servers/khodossss/open-ui-mcp/badges/score.svg)](https://glama.ai/mcp/servers/khodossss/open-ui-mcp)
+
+On the [Glama listing](https://glama.ai/mcp/servers/khodossss/open-ui-mcp) you can browse the server's tools, check its quality score and try it in the browser before installing.
+
 ## Try it
 
 Start with one reference:
@@ -118,7 +124,12 @@ npm run build
 npm run smoke       # live check against the real upstream repository
 ```
 
-Release: bump `version` in `package.json`, run `npm run sync-version` (plugin manifests, marketplace and the `.mcp.json` pin follow it), then `npm publish`.
+Release:
+
+1. On a release branch, bump `version` in `package.json` and run `npm run sync-version`: `package-lock.json`, the plugin manifests, the marketplace, the `.mcp.json` pin and `server.json` follow it.
+2. Run `npm publish` from that branch and check that `npm view open-ui-mcp version` shows the new version.
+3. Only then merge into `main`: the plugin installs from `main` and pins the exact npm version, so an earlier merge breaks new installs.
+4. Run `mcp-publisher publish` to send `server.json` to the [MCP Registry](https://registry.modelcontextprotocol.io).
 
 ## Content and removal requests
 
