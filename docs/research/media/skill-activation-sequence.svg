@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 676" width="1200" height="676" font-family="'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Sequence from skill discovery to MCP use with session counts">
+<rect x="0" y="0" width="1200" height="676" rx="0" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#191919"/></marker></defs>
+<text x="40" y="52" font-size="28" fill="#191919" font-weight="600" text-anchor="start">From a listed skill to a used MCP server</text>
+<text x="40" y="82" font-size="18" fill="#5c5c5c" font-weight="400" text-anchor="start">Sessions that completed each step. Eight UI tasks, matched batches.</text>
+<line x1="130" y1="154" x2="130" y2="618" stroke="#b5b5b5" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="50" y="114" width="160" height="40" rx="6" fill="#f0f0f0"/>
+<text x="130" y="140" font-size="18" fill="#191919" font-weight="600" text-anchor="middle">Claude Code</text>
+<line x1="420" y1="154" x2="420" y2="618" stroke="#b5b5b5" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="340" y="114" width="160" height="40" rx="6" fill="#f0f0f0"/>
+<text x="420" y="140" font-size="18" fill="#191919" font-weight="600" text-anchor="middle">Model</text>
+<line x1="710" y1="154" x2="710" y2="618" stroke="#b5b5b5" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="630" y="114" width="160" height="40" rx="6" fill="#f0f0f0"/>
+<text x="710" y="140" font-size="18" fill="#191919" font-weight="600" text-anchor="middle">MCP server</text>
+<rect x="875" y="127" width="16" height="16" rx="4" fill="#eb6834"/>
+<text x="899" y="140" font-size="17" fill="#191919" font-weight="400" text-anchor="start">Old</text>
+<rect x="1040" y="127" width="16" height="16" rx="4" fill="#2a78d6"/>
+<text x="1064" y="140" font-size="17" fill="#191919" font-weight="400" text-anchor="start">New</text>
+<text x="275" y="200" font-size="15" fill="#191919" font-weight="600" text-anchor="middle">1. Skill name and description are listed</text>
+<line x1="134" y1="214" x2="416" y2="214" stroke="#191919" stroke-width="2" marker-end="url(#a)"/>
+<text x="275" y="236" font-size="14" fill="#5c5c5c" font-weight="400" text-anchor="middle">discovery</text>
+<text x="905" y="220" font-size="20" fill="#191919" font-weight="600" text-anchor="middle">21 of 21</text>
+<text x="1070" y="220" font-size="20" fill="#191919" font-weight="600" text-anchor="middle">21 of 21</text>
+<line x1="850" y1="252" x2="1160" y2="252" stroke="#dcdcdc"/>
+<text x="275" y="288" font-size="15" fill="#191919" font-weight="600" text-anchor="middle">2. Skill(open-ui)</text>
+<line x1="416" y1="302" x2="134" y2="302" stroke="#191919" stroke-width="2" marker-end="url(#a)"/>
+<text x="275" y="324" font-size="14" fill="#5c5c5c" font-weight="400" text-anchor="middle">activation: returns the body of SKILL.md</text>
+<text x="905" y="308" font-size="20" fill="#191919" font-weight="600" text-anchor="middle">10 of 21</text>
+<text x="1070" y="308" font-size="20" fill="#191919" font-weight="600" text-anchor="middle">20 of 21</text>
+<line x1="850" y1="340" x2="1160" y2="340" stroke="#dcdcdc"/>
+<text x="275" y="376" font-size="15" fill="#191919" font-weight="600" text-anchor="middle">3. ToolSearch</text>
+<line x1="416" y1="390" x2="134" y2="390" stroke="#191919" stroke-width="2" marker-end="url(#a)"/>
+<text x="275" y="412" font-size="14" fill="#5c5c5c" font-weight="400" text-anchor="middle">waits about 5 s if the server is connecting</text>
+<text x="905" y="396" font-size="20" fill="#191919" font-weight="600" text-anchor="middle">7 of 21</text>
+<text x="1070" y="396" font-size="20" fill="#191919" font-weight="600" text-anchor="middle">17 of 21</text>
+<line x1="850" y1="428" x2="1160" y2="428" stroke="#dcdcdc"/>
+<text x="565" y="464" font-size="15" fill="#191919" font-weight="600" text-anchor="middle">4. First call to an open-ui tool</text>
+<line x1="424" y1="478" x2="706" y2="478" stroke="#191919" stroke-width="2" marker-end="url(#a)"/>
+<text x="565" y="500" font-size="14" fill="#5c5c5c" font-weight="400" text-anchor="middle">MCP use</text>
+<text x="905" y="484" font-size="20" fill="#191919" font-weight="600" text-anchor="middle">7 of 21</text>
+<text x="1070" y="484" font-size="20" fill="#191919" font-weight="600" text-anchor="middle">17 of 21</text>
+<line x1="850" y1="516" x2="1160" y2="516" stroke="#dcdcdc"/>
+<rect x="50" y="546" width="740" height="52" rx="6" fill="#f0f0f0"/>
+<text x="420" y="578" font-size="16" fill="#191919" font-weight="600" text-anchor="middle">5. Edits and the quality of the result</text>
+<text x="987.5" y="578" font-size="16" fill="#5c5c5c" font-weight="400" text-anchor="middle">not measured in these sessions</text>
+<text x="40" y="652" font-size="15" fill="#5c5c5c" font-weight="400" text-anchor="start">Sessions were stopped at the first edit, or once both the skill and the server had been used.</text>
+</svg>

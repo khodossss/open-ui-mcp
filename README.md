@@ -120,6 +120,10 @@ npm run smoke       # live check against the real upstream repository
 
 Release: bump `version` in `package.json`, run `npm run sync-version` (plugin manifests, marketplace and the `.mcp.json` pin follow it), then `npm publish`.
 
+## Research
+
+[How often does an agent load the skill on its own?](docs/research/skill-activation.md) A pilot on skill activation and MCP use, with its data, scripts and limits.
+
 ## Content and removal requests
 
 Open UI content and the apps shown in it belong to their owners; the upstream repository states no license, and this project is not affiliated with Open UI or any app in it. Rights holders can ask for an entry or app to be removed by [opening an issue](https://github.com/khodossss/open-ui-mcp/issues); removals go into [`denylist.json`](denylist.json) and ship in the next release.
