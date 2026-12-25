@@ -70,7 +70,7 @@ The first start downloads the npm package and its dependencies, which can take l
 
 [![open-ui-mcp MCP server](https://glama.ai/mcp/servers/khodossss/open-ui-mcp/badges/score.svg)](https://glama.ai/mcp/servers/khodossss/open-ui-mcp)
 
-On the [Glama listing](https://glama.ai/mcp/servers/khodossss/open-ui-mcp) you can browse the server's tools, check its quality score and try it in the browser before installing.
+open-ui-mcp is listed in the [Glama MCP directory](https://glama.ai/mcp/servers/khodossss/open-ui-mcp).
 
 ## Try it
 
@@ -127,9 +127,13 @@ npm run smoke       # live check against the real upstream repository
 Release:
 
 1. On a release branch, bump `version` in `package.json` and run `npm run sync-version`: `package-lock.json`, the plugin manifests, the marketplace, the `.mcp.json` pin and `server.json` follow it.
-2. Run `npm publish` from that branch and check that `npm view open-ui-mcp version` shows the new version.
-3. Only then merge into `main`: the plugin installs from `main` and pins the exact npm version, so an earlier merge breaks new installs.
-4. Run `mcp-publisher publish` to send `server.json` to the [MCP Registry](https://registry.modelcontextprotocol.io).
+2. In a clean clone of that commit, run `npm ci`, `npm run typecheck`, `npm test`, `npm run build` and `npm pack`. Install the resulting `.tgz` in an empty folder and check it: `node scripts/smoke.mjs <folder>/node_modules/open-ui-mcp/dist/cli.js`.
+3. Publish that same file, `npm publish ./open-ui-mcp-<version>.tgz`, so nothing is rebuilt. Check that `npm view open-ui-mcp version` shows the new version.
+4. Only then merge into `main`, with a merge commit: the plugin installs from `main` and pins the exact npm version, so an earlier merge breaks new installs.
+5. Tag the released commit `v<version>` and attach the `.tgz` to the GitHub release.
+6. Run `mcp-publisher publish` to send `server.json` to the [MCP Registry](https://registry.modelcontextprotocol.io).
+
+Run `npx open-ui-mcp@<version>` from outside this repository. Inside it, when the version equals the one in `package.json`, npx takes the checkout for the installed package and fails with "not recognized" or "not found".
 
 ## Content and removal requests
 
