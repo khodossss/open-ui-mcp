@@ -4,6 +4,12 @@ open-ui-mcp
 Copyright 2026 Alexander Khodos. Licensed under the Apache License, Version 2.0
 (see LICENSE). The license covers this project's own code and text only.
 
+Bundled software
+----------------
+
+The published package bundles third-party npm packages under their own licenses,
+listed in dist/THIRD_PARTY_LICENSES.
+
 Open UI content
 ---------------
 

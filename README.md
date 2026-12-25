@@ -64,7 +64,7 @@ The skill does not install the server: it needs one of the setups above.
 
 ### If the first start times out
 
-The first start downloads the npm package and its dependencies, which can take longer than a client's startup timeout (20–50 seconds in our Windows tests). Reconnect the server or restart the client: later starts are faster. In Claude Code, reconnect with `/mcp`, or raise the limit with the `MCP_TIMEOUT` environment variable (milliseconds, e.g. `60000`).
+The first start downloads the npm package, which took 2–20 seconds in our Windows tests, depending on how busy the machine was. A slow network or disk can still exceed a client's startup timeout (30 seconds in Claude Code and Codex). Reconnect the server or restart the client: later starts are faster. In Claude Code, reconnect with `/mcp`, or raise the limit with the `MCP_TIMEOUT` environment variable (milliseconds, e.g. `60000`).
 
 ## Glama listing
 
@@ -116,6 +116,8 @@ Entries are identified by upstream's ten-digit reference codes, e.g. `1641945550
 | `OPEN_UI_TTL_HOURS` | `24` | How long cached files count as fresh |
 
 ## Development
+
+`npm run build` bundles the npm dependencies into `dist/`, so they are `devDependencies`: a dependency fix reaches users only with a new release of this package.
 
 ```
 npm install

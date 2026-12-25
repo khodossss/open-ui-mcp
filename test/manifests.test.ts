@@ -39,4 +39,9 @@ describe("release manifests", () => {
   it("ship an empty denylist shape", () => {
     expect(read("denylist.json")).toEqual({ entries: expect.any(Array), apps: expect.any(Array) });
   });
+  it("install no runtime dependencies: they are bundled, so the first npx start stays short", () => {
+    const pkg = read("package.json");
+    expect(pkg.dependencies ?? {}).toEqual({});
+    expect(pkg.optionalDependencies ?? {}).toEqual({});
+  });
 });

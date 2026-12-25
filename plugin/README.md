@@ -17,7 +17,7 @@ claude plugin install open-ui@open-ui
 
 ## What it runs and fetches
 
-- Starts the MCP server with `npx`, pinned to an exact version of the npm package [`open-ui-mcp`](https://www.npmjs.com/package/open-ui-mcp). Requires Node.js 20 or newer. The first start downloads the package and its dependencies from the npm registry.
+- Starts the MCP server with `npx`, pinned to an exact version of the npm package [`open-ui-mcp`](https://www.npmjs.com/package/open-ui-mcp). Requires Node.js 20 or newer. The first start downloads the package, which has its dependencies bundled, from the npm registry.
 - Downloads indexes (about 21 MB on first use), guides, records and images from the public repository `21ar/open-ui` on `raw.githubusercontent.com`, and caches them in the operating system's cache folder.
 - All eight tools are read-only. There is no account, API key or telemetry, and the server does not send your prompts or project files anywhere. GitHub and npm see ordinary download requests, which name the files being fetched.
 
