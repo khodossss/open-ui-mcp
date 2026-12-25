@@ -13,7 +13,7 @@ The `open-ui` MCP server serves the collection live from [21ar/open-ui](https://
 
 1. Start with apps (`list_apps`, `get_app`) for product behavior, or tags (`list_tags`, `search` with `tags`) for a gesture, component or effect. For a direct lookup, use `search` with words, `section`, `app` or `category`.
 2. Read the app guide (`get_app`) for priorities and recurring patterns. Pick one close match for the interaction and one example that handles a different constraint. Prefer the same input method and surface size as the target.
-3. Open the entry guide (`get_entry`) for the recording, sampled states and implementation checks. Inspect the actual frames with `get_image`.
+3. Open the entry guide (`get_entry`) for the recording, sampled states and implementation checks. Look at its images with `get_image`. Most entries have only a poster, the first frame, which may precede the interaction. If it does not show the component, choose another match or rely on the guide and its video link, and do not describe states you have not seen.
 4. Consult the matching record (`get_record`). Use the ten-digit reference code (`1641945550`) as the primary lookup. Legacy section and source ID (`shots/2202`) remain in the metadata and still resolve; preserve their leading zeros.
 
 ## Turn a reference into working UI

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/media/hero.svg" width="100%" alt="open-ui-mcp: Open UI for AI agents"></p>
 
-**Open UI for AI agents.** An MCP server and an agent skill for [Open UI](https://github.com/21ar/open-ui), a library of 2,400+ recorded UI interactions from 500+ apps. Your agent searches it, reads the `DESIGN.md` guides, looks at the frames, and adapts the pattern to your project's own components and design tokens.
+**Open UI for AI agents.** An MCP server and an agent skill for [Open UI](https://github.com/21ar/open-ui), a library of 2,400+ recorded UI interactions from 500+ apps. Your agent searches it, reads the `DESIGN.md` guides, looks at the images, and adapts the pattern to your project's own components and design tokens.
 
 Everything is served live from [21ar/open-ui](https://github.com/21ar/open-ui): this package contains no Open UI data. See [NOTICE](NOTICE).
 
@@ -18,21 +18,31 @@ Prompts, sources and a third run where Open UI did not help: [docs/demo](docs/de
 
 ## Install
 
-**Claude Code** (plugin: MCP server + `open-ui` skill)
+You need Node.js 20 or newer. Pick **one** option, then start a new session in your client.
+
+### Claude Code
+
+Installs the MCP server and the `open-ui` skill together. Run in a terminal:
 
 ```
 claude plugin marketplace add khodossss/open-ui-mcp
 claude plugin install open-ui@open-ui
 ```
 
-**Codex**
+Check it: `claude mcp list` shows `plugin:open-ui:open-ui … Connected`.
+
+### Codex
+
+Also installs both. Run in a terminal:
 
 ```
 codex plugin marketplace add khodossss/open-ui-mcp
 codex plugin add open-ui@open-ui
 ```
 
-**Any MCP client** (Cursor, Windsurf, VS Code, Claude Desktop, …): add a stdio server.
+### Any other MCP client
+
+Add a stdio server to the client's MCP config:
 
 ```json
 {
@@ -42,11 +52,33 @@ codex plugin add open-ui@open-ui
 }
 ```
 
-Without the plugin, give the agent the skill text from [`plugin/skills/open-ui/SKILL.md`](plugin/skills/open-ui/SKILL.md), or let it call `open_ui_guide`. Requires Node.js 20 or newer.
+In VS Code's `mcp.json` the top-level key is `servers` instead of `mcpServers`.
+
+This installs the server only, which is enough to search and read references. To add the skill as well, run this in your project:
+
+```
+npx skills add khodossss/open-ui-mcp
+```
+
+The skill does not install the server: it needs one of the setups above.
+
+### If the first start times out
+
+The first start downloads the npm package and its dependencies, which can take longer than a client's startup timeout (20–50 seconds in our Windows tests). Reconnect the server or restart the client: later starts are faster. In Claude Code, reconnect with `/mcp`, or raise the limit with the `MCP_TIMEOUT` environment variable (milliseconds, e.g. `60000`).
 
 ## Try it
 
-> Use Open UI to design the swipe picker I'm working on. Find two relevant examples, study their guides and frames, identify the trigger, what stays anchored and how the transition settles, then adapt them to my components and tokens. Test touch, keyboard and reduced motion, and link the examples you used.
+Start with one reference:
+
+> Use Open UI to find a reference for a swipe picker. Search, read the entry's guide by its ID, look at its image, and give me the image link.
+
+The agent should call `search`, `get_entry` and `get_image`, and answer with a ten-digit ID such as `1814184799` and an image link that opens in a browser. The first search also downloads the Open UI index (about 21 MB).
+
+Most entries have one image, the first frame of the recording, and it may come before the interaction starts. If it does not show the component, open the video linked in the guide or ask for another entry.
+
+Then use it in your project:
+
+> Use Open UI to design the swipe picker I'm working on. Find two relevant examples, study their guides and images, identify the trigger, what stays anchored and how the transition settles, then adapt them to my components and tokens. Test touch, keyboard and reduced motion, and link the examples you used.
 
 ## Tools
 
