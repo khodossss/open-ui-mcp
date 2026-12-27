@@ -66,6 +66,12 @@ The skill does not install the server: it needs one of the setups above.
 
 The first start downloads the npm package, which took 2–20 seconds in our Windows tests, depending on how busy the machine was. A slow network or disk can still exceed a client's startup timeout (30 seconds in Claude Code and Codex). Reconnect the server or restart the client: later starts are faster. In Claude Code, reconnect with `/mcp`, or raise the limit with the `MCP_TIMEOUT` environment variable (milliseconds, e.g. `60000`).
 
+## Glama listing
+
+[![open-ui-mcp MCP server](https://glama.ai/mcp/servers/khodossss/open-ui-mcp/badges/score.svg)](https://glama.ai/mcp/servers/khodossss/open-ui-mcp)
+
+open-ui-mcp is listed in the [Glama MCP directory](https://glama.ai/mcp/servers/khodossss/open-ui-mcp).
+
 ## Try it
 
 Start with one reference:
@@ -137,9 +143,6 @@ Open UI content and the apps shown in it belong to their owners; the upstream re
 
 ## Discover
 
-[![open-ui-mcp MCP server](https://glama.ai/mcp/servers/khodossss/open-ui-mcp/badges/score.svg)](https://glama.ai/mcp/servers/khodossss/open-ui-mcp)
-
-- [Glama](https://glama.ai/mcp/servers/khodossss/open-ui-mcp)
 - [MCPRush](https://mcprush.com/khodossss/open-ui-for-ai-agents-mcp)
 - [Serverdex](https://serverdex.io/server/io-github-khodossss-open-ui-mcp)
 
