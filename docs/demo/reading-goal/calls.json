@@ -1,0 +1,137 @@
+{
+  "server": "open-ui-mcp 0.2.2 from npm",
+  "date": "2026-12-28",
+  "note": "Real calls, sent to the server by a script. Guide texts and pictures are left out: they belong to their owners.",
+  "calls": [
+    {
+      "tool": "search",
+      "arguments": {
+        "query": "ruler"
+      },
+      "matches": 9,
+      "shown": [
+        {
+          "id": "1583022289",
+          "title": "Duolingo Ruler Drag Interaction"
+        },
+        {
+          "id": "1150393508",
+          "title": "CRED Distance Picker Slider"
+        },
+        {
+          "id": "1256177599",
+          "title": "FocusPomo Stopwatch Slider"
+        },
+        {
+          "id": "1320137824",
+          "title": "Habitastic Daily Check in Timeline Scroll Interaction"
+        },
+        {
+          "id": "1743457924",
+          "title": "Stoic Slider"
+        },
+        {
+          "id": "1790045725",
+          "title": "Duolingo Loading Math Course"
+        },
+        {
+          "id": "1876688200",
+          "title": "CRED Custom Amount Slider Interaction"
+        },
+        {
+          "id": "1902100962",
+          "title": "Edits Timer Slider Sheet Interaction"
+        },
+        {
+          "id": "1915569769",
+          "title": "CRED Loan Amount Slider Interaction"
+        }
+      ]
+    },
+    {
+      "tool": "search",
+      "arguments": {
+        "query": "rating slider springy number"
+      },
+      "matches": 489,
+      "shown": [
+        {
+          "id": "1180743761",
+          "title": "Nike Run Club Difficult Slider"
+        },
+        {
+          "id": "1062376303",
+          "title": "CRED Tyre Slider"
+        },
+        {
+          "id": "1635426817",
+          "title": "BlueNote Small Sliders"
+        },
+        {
+          "id": "1031163873",
+          "title": "Superchat Message Text Size Slider"
+        },
+        {
+          "id": "1087589328",
+          "title": "Must Review Sheet Slider"
+        },
+        {
+          "id": "1116436457",
+          "title": "Airbnb Setup Slider"
+        },
+        {
+          "id": "1222287268",
+          "title": "Qalta Category Slider Money Flip Toggle Expense Income Interaction"
+        },
+        {
+          "id": "1247301028",
+          "title": "Not Boring Weather City Temperature Slider"
+        },
+        {
+          "id": "1304665609",
+          "title": "Apple Messages Send With Effect Bubble Slider Interaction"
+        },
+        {
+          "id": "1329335136",
+          "title": "Revolut RevPoints Circular Slider Interaction"
+        }
+      ]
+    },
+    {
+      "tool": "get_entry",
+      "arguments": {
+        "id": "1743457924"
+      }
+    },
+    {
+      "tool": "get_entry",
+      "arguments": {
+        "id": "1256177599"
+      }
+    },
+    {
+      "tool": "get_entry",
+      "arguments": {
+        "id": "1180743761"
+      }
+    },
+    {
+      "tool": "get_image",
+      "arguments": {
+        "id": "1743457924"
+      }
+    },
+    {
+      "tool": "get_image",
+      "arguments": {
+        "id": "1256177599"
+      }
+    },
+    {
+      "tool": "get_image",
+      "arguments": {
+        "id": "1180743761"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+# Publishes the interactive demo at https://khodossss.github.io/open-ui-mcp/
+# Only the files copied by name below reach the site. Nothing else from this repository does.
+# Needs once: Settings > Pages > Source: GitHub Actions.
+name: demo
+on:
+  push:
+    branches: [main]
+    paths: [docs/demo/reading-goal/index.html, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the site
+        run: |
+          mkdir _site
+          cp docs/demo/reading-goal/index.html _site/index.html
+          test "$(ls -A _site)" = "index.html"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

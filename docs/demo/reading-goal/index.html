@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Three references. One original design. · Open UI MCP (unofficial)</title>
+<meta name="description" content="A reading app screen that takes one idea from each of three real apps. Drag it, then see where each part comes from.">
+<link rel="canonical" href="https://khodossss.github.io/open-ui-mcp/">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgYXJpYS1sYWJlbD0iT3BlbiBVSSBNQ1AiIHZpZXdCb3g9IjAgMCA2NCA2NCI+PG1hc2sgaWQ9ImEiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgeD0iMCIgeT0iMCIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGNpcmNsZSBjeD0iMTcuNSIgY3k9IjE4LjUiIHI9IjE2LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxNy41IiBjeT0iMTguNSIgcj0iMTAuOCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjE5LjciIGN5PSIxOS45NyIgcj0iNi40OCIgZmlsbD0iI2ZmZiIgY2xhc3M9InB1Ii8+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjMzIiB4PSIzOCIgeT0iMiIgZmlsbD0iI2ZmZiIgcng9IjUiLz48cmVjdCB3aWR0aD0iMTQiIGhlaWdodD0iMjEiIHg9IjQzIiB5PSI4IiBmaWxsPSIjZmZmIiByeD0iMiIvPjxyZWN0IHdpZHRoPSI5IiBoZWlnaHQ9IjkiIHg9IjQ4IiB5PSIxNyIgZmlsbD0iI2ZmZiIgY2xhc3M9InB1IiByeD0iMSIvPjxyZWN0IHdpZHRoPSI2MCIgaGVpZ2h0PSIyMiIgeD0iMiIgeT0iNDAiIGZpbGw9IiNmZmYiIHJ4PSIxMSIvPjxjaXJjbGUgY3g9IjQzIiBjeT0iNTEiIHI9IjcuOCIgZmlsbD0iI2ZmZiIvPjwvbWFzaz48ZyBtYXNrPSJ1cmwoI2EpIj48Y2lyY2xlIGN4PSIxNy41IiBjeT0iMTguNSIgcj0iMTYuNSIgZmlsbD0iI2YyNTU5ZCIvPjxjaXJjbGUgY3g9IjE3LjUiIGN5PSIxOC41IiByPSIxMC44IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTkuNyIgY3k9IjE5Ljk3IiByPSI2LjQ4IiBmaWxsPSIjMTUxNzFjIiBjbGFzcz0icHUiLz48cmVjdCB3aWR0aD0iMjQiIGhlaWdodD0iMzMiIHg9IjM4IiB5PSIyIiBmaWxsPSIjN2QxMDQ4IiByeD0iNSIvPjxyZWN0IHdpZHRoPSIxNCIgaGVpZ2h0PSIyMSIgeD0iNDMiIHk9IjgiIGZpbGw9IiNmZmYiIHJ4PSIyIi8+PHJlY3Qgd2lkdGg9IjkiIGhlaWdodD0iOSIgeD0iNDgiIHk9IjE3IiBmaWxsPSIjMTUxNzFjIiBjbGFzcz0icHUiIHJ4PSIxIi8+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjIyIiB4PSIyIiB5PSI0MCIgZmlsbD0iI2YyNTU5ZCIgcng9IjExIi8+PGNpcmNsZSBjeD0iNDMiIGN5PSI1MSIgcj0iNy44IiBmaWxsPSIjZmZmIi8+PC9nPjwvc3ZnPgo=">
+<meta property="og:url" content="https://khodossss.github.io/open-ui-mcp/">
+<meta property="og:title" content="Three references. One original design.">
+<meta property="og:description" content="Drag the screen, then see where each part comes from. Open UI MCP, unofficial.">
+<meta property="og:image" content="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/demo-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<!--
+  Made by source/build.mjs from three files: this frame, the drawings and the reading app screen (app.html).
+  One file, no libraries. The policy above forbids requests to any server. The heading font is a subset of Bricolage Grotesque, SIL Open Font License 1.1.
+-->
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{--bg:#FDE1EE;--card:#fff;--ink:#15171C;--mut:#55414b;--edge:#F4BBD5;--pink:#F2559D;--text:#B0145E;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#2A0A1B;--card:#3B1428;--ink:#FFF1F7;--mut:#E6BFD1;--edge:#6B2A4A;--text:#FF9CC8;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,"Segoe UI",sans-serif}a{color:var(--text)}
+main{max-width:1080px;margin:0 auto;padding:36px 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) 390px;column-gap:64px;grid-template-areas:"head phone" "cards phone" "foot phone";grid-template-rows:auto auto 1fr}
+header{grid-area:head}h1{margin:0 0 14px;font:700 clamp(33px,4.6vw,54px)/1.06 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}header p{margin:0 0 22px;color:var(--mut);max-width:34em}
+.phone{grid-area:phone;width:390px;height:740px;border:0;border-radius:44px;box-shadow:0 0 0 10px #22302A;background:#FAF4E6;display:block;margin:10px}
+.cards{grid-area:cards;list-style:none;margin:0;padding:0;display:grid;gap:14px}.cards li{position:relative;background:var(--card);border-radius:22px;box-shadow:inset 0 0 0 2px var(--edge)}.cards li.on{box-shadow:inset 0 0 0 4px var(--pink)}
+.cards button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:start;padding:14px 18px;cursor:pointer;border-radius:22px}.cards button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.pic{background:#fff;border-radius:14px;padding:8px}.pic svg{width:100%;height:auto}.cards b{display:block;font:700 22px/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:5px 0 3px}.cards span{color:var(--mut)}
+.cards a{position:absolute;left:168px;bottom:14px;font-size:15px}
+footer{grid-area:foot;margin-top:22px;font-size:15px;color:var(--mut)}footer p{margin:0 0 8px}.repo{display:inline-block;margin:0 0 12px;padding:4px 0;font-size:15px;font-weight:600}a:focus-visible{outline:3px solid var(--text);outline-offset:3px;border-radius:4px}
+@media(max-width:900px){main{display:block;padding:24px 16px 32px}.phone{width:min(390px,calc(100vw - 52px));height:752px;margin:22px auto 30px}.cards button{grid-template-columns:104px 1fr;gap:14px;padding:12px 14px 42px}.cards a{left:132px}header p{margin-bottom:18px}}
+@media(max-width:359px){.phone{height:786px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="repo" href="https://github.com/khodossss/open-ui-mcp">Open UI MCP on GitHub</a>
+    <h1>Three references.<br>One original design.</h1>
+    <p>An AI agent looked up three real apps in Open UI, took one idea from each and built this reading app screen. <b>Drag the ruler.</b> Then pick a card to see where that part comes from.</p>
+  </header>
+  <iframe class="phone" id="app" title="The finished screen: a daily reading goal picker"></iframe>
+  <ul class="cards" id="cards"></ul>
+  <footer>
+    <p><a href="https://github.com/khodossss/open-ui-mcp/blob/main/docs/demo/reading-goal/README.md">How it was made, and what is real</a> · <a href="https://github.com/khodossss/open-ui-mcp#quick-start">Install Open UI MCP</a></p>
+    <p>Open UI MCP gives an agent written guides and still images, not videos. For this example the agent also saw frames of the three recordings. The reading app is invented, the small drawings are ours. This is one example, not a measurement.</p>
+    <p>Open UI MCP is unofficial: not affiliated with Open UI or with these apps.</p>
+  </footer>
+</main>
+<script id="page" type="text/plain"><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily reading goal</title>
+<!--
+  A demo page for Open UI MCP. The reading app is invented.
+  Three ideas come from recordings of real apps, found with Open UI MCP 0.2.2:
+    1743457924  Stoic Slider                      the scale moves under a fixed marker, with inertia and a clean stop
+    1256177599  FocusPomo Stopwatch Slider        the picture grows together with the value
+    1180743761  Nike Run Club Difficult Slider    the number overshoots a little and settles, its caption follows
+  Code, colors and drawings are made for this page. Nothing is copied from the apps.
+-->
+<style>
+  /* The tokens of the app. The references bring behavior, not colors. */
+  :root {
+    --paper: #FAF4E6; --card: #FFFDF7; --ink: #22302A; --muted: #5F6B63; --line: #C9C6B4;
+    --accent: #1E6B52; --on-accent: #FFFDF7;
+    --book-1: #1E6B52; --book-2: #E2A43A; --book-3: #C55A3A; --book-4: #2F5D8A; --book-5: #8A5577;
+    --serif: Georgia, "Times New Roman", serif; --sans: system-ui, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 16px/1.4 var(--sans); }
+  main { max-width: 430px; min-height: 100%; margin: 0 auto; padding: 28px 24px 24px; display: flex; flex-direction: column; }
+  .step { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+  h1 { margin: 0; font: 700 30px/1.15 var(--serif); letter-spacing: -.01em; }
+  .stack { flex: 1; min-height: 240px; display: flex; align-items: flex-end; justify-content: center; }
+  .stack svg { width: 100%; height: 100%; max-height: 300px; display: block; }
+  .value { text-align: center; }
+  .number { display: inline-block; font-size: 84px; line-height: 1; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transform-origin: 50% 80%; }
+  .unit { font-size: 18px; color: var(--muted); margin-top: 2px; }
+  .caption { font: 700 21px/1.3 var(--serif); color: var(--accent); margin-top: 8px; min-height: 28px; }
+  .picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; margin: 18px 0 22px; }
+  .nudge { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: 600 24px/1 var(--sans); cursor: pointer; }
+  .nudge:active { background: var(--line); }
+  .nudge:disabled { opacity: .4; cursor: default; }
+  .ruler { position: relative; height: 84px; overflow: hidden; cursor: grab; touch-action: pan-y; border-radius: 12px; user-select: none; -webkit-user-select: none; }
+  .ruler.held { cursor: grabbing; }
+  .ruler svg { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+  .marker { position: absolute; left: 50%; top: 0; width: 6px; height: 50px; margin-left: -3px; border-radius: 3px; background: var(--accent); }
+  .save { width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent); font: 650 18px/1.2 var(--sans); cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="step">Step 2 of 3</p>
+  <h1>How long do you want to read each day?</h1>
+  <div class="stack" aria-hidden="true"><svg id="books" viewBox="0 0 340 260"></svg></div>
+  <div class="value" aria-hidden="true">
+    <div class="number" id="number">15</div>
+    <div class="unit">minutes a day</div>
+    <div class="caption" id="caption"></div>
+  </div>
+  <div class="picker">
+    <button class="nudge" id="less" type="button" aria-label="One minute less">&minus;</button>
+    <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Minutes a day" aria-valuemin="5" aria-valuemax="60"><svg id="scale" aria-hidden="true"></svg><div class="marker"></div></div>
+    <button class="nudge" id="more" type="button" aria-label="One minute more">+</button>
+  </div>
+  <button class="save" type="button">Set my goal</button>
+</main>
+<script>
+(() => {
+  const MIN = 5, MAX = 60, STEP = 13; // STEP: pixels for one minute
+  const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const caption = v => v < 10 ? "A page or two" : v < 20 ? "A chapter a day" : v < 35 ? "A proper sit-down" : "Lost in a book";
+  // pos: what the scale shows. goal: where it comes to rest. size: the scale of the number.
+  const s = { pos: 15, goal: 15, speed: 0, size: 1, sizeSpeed: 0, shown: null, held: null };
+
+  // From FocusPomo: the picture grows with the value. One book is five minutes; the top book is still growing.
+  const wide = [212, 188, 204, 172, 196, 164, 186, 158, 178, 150, 170, 144], lean = [0, 9, -6, 11, -9, 5, -11, 8, -4, 10, -8, 4];
+  function books(v) {
+    let y = 246, out = '<rect x="30" y="246" width="280" height="4" rx="2" fill="var(--line)"/>';
+    for (let i = 0; i < 12; i++) {
+      const k = clamp(v / 5 - i, 0, 1); if (!k) break;
+      const h = 19 * k, w = wide[i] * (.8 + .2 * k), x = 170 - w / 2 + lean[i]; y -= h;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, h - 1.5)}" rx="${Math.min(4, h / 2)}" fill="var(--book-${i % 5 + 1})"/>` + (k > .6 ? `<rect x="${x + 14}" y="${y + h * .26}" width="5" height="${h * .42}" fill="var(--paper)" opacity=".75"/><rect x="${x + w - 58}" y="${y + h * .36}" width="40" height="${h * .22}" rx="2" fill="var(--paper)" opacity=".55"/>` : "");
+    }
+    $("books").innerHTML = out;
+  }
+  // From Stoic: the scale moves, the marker does not.
+  function scale(pos) {
+    const w = $("ruler").clientWidth, c = w / 2, out = [];
+    for (let m = Math.max(MIN, Math.floor(pos - c / STEP)); m <= Math.min(MAX, Math.ceil(pos + c / STEP)); m++) {
+      const x = c + (m - pos) * STEP, big = m % 5 === 0;
+      out.push(`<rect x="${x - 1.25}" y="${big ? 10 : 18}" width="2.5" height="${big ? 34 : 18}" rx="1.25" fill="${big ? "var(--ink)" : "var(--line)"}"/>`);
+      if (big) out.push(`<text x="${x}" y="70" text-anchor="middle" font-size="15" font-weight="600" fill="var(--muted)">${m}</text>`);
+    }
+    $("scale").innerHTML = out.join("");
+  }
+  function draw() {
+    const v = clamp(Math.round(s.pos), MIN, MAX);
+    if (v !== s.shown) {
+      // From Nike Run Club: the number gets a push, overshoots and settles. The caption follows at once.
+      if (s.shown !== null && !still.matches) s.sizeSpeed = Math.min(s.sizeSpeed + 3, 4.6);
+      s.shown = v; $("number").textContent = v; $("caption").textContent = caption(v);
+      const r = $("ruler"); r.setAttribute("aria-valuenow", v); r.setAttribute("aria-valuetext", `${v} minutes. ${caption(v)}`);
+      $("less").disabled = v === MIN; $("more").disabled = v === MAX;
+    }
+    $("number").style.transform = `scale(${s.size.toFixed(4)})`; scale(s.pos); books(clamp(s.pos, MIN, MAX));
+  }
+  // One step of the motion, dt in seconds. Two springs: the scale stops without a bounce, the number bounces.
+  function step(dt) {
+    for (let left = dt; left > 1e-6; left -= .004) {
+      const h = Math.min(left, .004);
+      if (!s.held) { s.speed += (170 * (s.goal - s.pos) - 26 * s.speed) * h; s.pos += s.speed * h; }
+      s.sizeSpeed += (340 * (1 - s.size) - 14 * s.sizeSpeed) * h; s.size += s.sizeSpeed * h;
+    }
+    if (!s.held && Math.abs(s.goal - s.pos) < .002 && Math.abs(s.speed) < .02) { s.pos = s.goal; s.speed = 0; }
+    if (Math.abs(s.size - 1) < .0005 && Math.abs(s.sizeSpeed) < .01) { s.size = 1; s.sizeSpeed = 0; }
+    draw(); return s.held || s.pos !== s.goal || s.size !== 1;
+  }
+  let last = 0, asked = 0;
+  function tick(now) { asked = 0; const go = step(Math.min(.05, (now - last) / 1000)); last = now; if (go) wake(); }
+  function wake() { if (window.DEMO || asked) return; if (!last || performance.now() - last > 60) last = performance.now(); asked = requestAnimationFrame(tick); }
+  function go(v) { s.goal = clamp(Math.round(v), MIN, MAX); if (still.matches) { s.pos = s.goal; s.speed = 0; draw(); } else wake(); }
+
+  function grab(x, t) { s.held = { x, from: s.pos, start: s.goal, moved: 0, x1: x, t1: t, v: 0 }; s.speed = 0; $("ruler").classList.add("held"); }
+  function move(x, t) {
+    const h = s.held; if (!h) return; h.moved = Math.max(h.moved, Math.abs(x - h.x));
+    if (t > h.t1) h.v = .6 * h.v + .4 * (-(x - h.x1) / STEP) / ((t - h.t1) / 1000); h.x1 = x; h.t1 = t;
+    let p = h.from - (x - h.x) / STEP; if (p < MIN) p = MIN - (MIN - p) * .3; if (p > MAX) p = MAX + (p - MAX) * .3; // soft ends
+    s.pos = p; draw(); wake();
+  }
+  function drop(t, cancel) {
+    const h = s.held; if (!h) return; s.held = null; $("ruler").classList.remove("held");
+    if (cancel || h.moved < 4) return go(h.start); // a cancelled gesture or a touch that did not move keeps the old value
+    const v = t - h.t1 > 80 ? 0 : clamp(h.v, -90, 90); s.speed = still.matches ? 0 : v; go(s.pos + (still.matches ? 0 : v * .16)); // a quick flick travels on
+  }
+  const r = $("ruler");
+  r.addEventListener("pointerdown", e => { if (e.button) return; r.setPointerCapture(e.pointerId); grab(e.clientX, e.timeStamp); });
+  r.addEventListener("pointermove", e => move(e.clientX, e.timeStamp));
+  r.addEventListener("pointerup", e => drop(e.timeStamp)); r.addEventListener("pointercancel", e => drop(e.timeStamp, true));
+  r.addEventListener("keydown", e => {
+    if (e.key === "Escape") return drop(e.timeStamp, true);
+    const v = { ArrowRight: s.goal + 1, ArrowUp: s.goal + 1, ArrowLeft: s.goal - 1, ArrowDown: s.goal - 1, PageUp: s.goal + 5, PageDown: s.goal - 5, Home: MIN, End: MAX }[e.key];
+    if (v !== undefined) { e.preventDefault(); go(v); }
+  });
+  $("less").onclick = () => go(s.goal - 1); $("more").onclick = () => go(s.goal + 1);
+  addEventListener("resize", draw); draw();
+  window.GOAL = { s, step, draw, grab, move, drop, go };
+})();
+<\/script>
+</body>
+</html>
+</script>
+<script>// Our own drawings of three interaction ideas, 368 x 254. No picture or color of the apps is used.
+// MECH(i, t, width): t in seconds plays one 2.6 s cycle with a finger; t = null gives a still pose that explains the idea without motion.
+(() => {
+  const P = "#F2559D", D = "#7D1048", L = "#E9A9C8", INK = "#15171C", N = v => v.toFixed(2), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), io = v => { v = cl(v); return v * v * (3 - 2 * v); }, out = v => 1 - Math.pow(1 - cl(v), 3);
+  const finger = (x, y, o, down) => o <= 0 ? "" : `<circle cx="${N(x)}" cy="${N(y)}" r="${down ? 17 : 20}" fill="${INK}" opacity="${N(.42 * o)}"/>`;
+  const num = (y, s, v, k = 1, more = `fill="${INK}"`) => `<text x="184" y="${y}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="750" font-size="${s}" ${more} transform="translate(184 ${N(y - s * .36)}) scale(${N(k)}) translate(-184 ${N(-(y - s * .36))})">${v}</text>`;
+  const star = (x, y, r) => "M" + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .5 : r * .9; return N(x + q * Math.cos(a)) + " " + N(y + q * Math.sin(a)); }).join("L") + "Z";
+  const picture = t => { // the picture grows with the value; the outlines keep the sizes it has passed
+    const still = t === null, v = still ? .62 : t < 1.65 ? .04 + .96 * io((t - .3) / 1.25) : 1 - .38 * io((t - 1.7) / .6), top = still ? 1 : io((t - .3) / 1.25), r = q => 20 + q * 72, x = 70 + v * 228;
+    const ghost = q => top >= q - .02 || still ? `<path d="${star(184, 184 - r(q), r(q))}" fill="none" stroke="${L}" stroke-width="3" stroke-dasharray="7 7" stroke-linejoin="round"/>` : "";
+    return ghost(.3) + ghost(1) + `<path d="${star(184, 184 - r(v), r(v))}" fill="${P}" stroke="${P}" stroke-width="${N(r(v) * .3)}" stroke-linejoin="round"/><rect x="54" y="216" width="260" height="12" rx="6" fill="${L}"/><rect x="54" y="216" width="${N(x - 54)}" height="12" rx="6" fill="${P}"/><circle cx="${N(x)}" cy="222" r="17" fill="${D}"/>` + (still ? "" : finger(x + 4, 228, cl(t / .25) * cl((2.55 - t) / .2), t > .3 && t < 2.3)); };
+  const bounce = t => { // each tap: the number jumps past its size, comes back too far, settles. The dashed lines are its resting size
+    const still = t === null, taps = [.25, 1.05, 1.85], vals = [4, 6, 8, 10], n = still ? 3 : taps.filter(x => t >= x).length, u = still ? 9 : n ? t - taps[n - 1] : 9, v = still ? 8 : vals[n], k = 1 + .62 * Math.exp(-4.2 * u) * Math.sin(13 * u), from = vals[Math.max(0, n - 1)], w = still ? 200 : 25 * (from + (v - from) * out(u / .22));
+    const line = y => `<path d="M${still ? 64 : 34} ${y}H${still ? 304 : 334}" stroke="${L}" stroke-width="3" stroke-dasharray="7 7"/>`, echo = still ? num(143, 118, v, 1.42, `fill="none" stroke="${P}" stroke-width="2" opacity=".55"`) + num(143, 118, v, 1.2, `fill="none" stroke="${P}" stroke-width="2.4" opacity=".8"`) : u < .75 ? num(143, 118, v, 1 + .42 * out(u / .16), `fill="none" stroke="${P}" stroke-width="2.4" opacity="${N(cl(1 - (u - .15) / .5))}"`) : "";
+    const next = taps.find(x => t < x), at = next === undefined ? 10 : vals[n + 1], fx = still ? 0 : u < .3 ? 59 + 25 * v : 59 + 25 * (v + (at - v) * io((u - .3) / .4));
+    return line(57) + line(144) + echo + num(143, 118, v, k) + `<rect x="59" y="207" width="250" height="26" rx="13" fill="${L}"/><rect x="59" y="207" width="${N(Math.max(26, w))}" height="26" rx="13" fill="${P}"/>` + (still ? "" : finger(n ? fx - 10 : 199, 222, cl(t / .2) * cl((2.5 - t) / .2), u < .14)); };
+  const scale = t => { // drag, let go, it glides on and stops on a whole step; the marker never moves
+    const still = t === null, a = io((t - .3) / .95), g = out((t - 1.2) / .85), v = still ? 19 : 10 + 7 * a + (t > 1.2 ? 5 * g : 0); let b = num(94, 80, Math.round(v));
+    for (let i = -6; i < 44; i++) { const x = 184 + (i - v) * 24; if (x > 22 && x < 346) { const h = i % 5 ? 28 : 54, o = Math.min(1, (x - 16) / 60, (352 - x) / 60); b += `<rect x="${N(x - 3)}" y="${212 - h}" width="6" height="${h}" rx="3" fill="${i % 5 ? L : "#CF6F9F"}" opacity="${N(o)}"/>`; } }
+    b += `<rect x="177" y="132" width="14" height="94" rx="7" fill="${P}"/><path d="M168 118H200L184 136Z" fill="${P}" stroke="${P}" stroke-width="5" stroke-linejoin="round"/>`;
+    return b + (still ? `<path d="M300 240H232M232 240L244 231M232 240L244 249" stroke="${D}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : finger(268 - 168 * a, 214, cl(t / .25) * cl((1.45 - t) / .2), t > .3 && t < 1.25)); };
+  const draw = [picture, bounce, scale];
+  window.MECH = (i, t, w) => `<svg viewBox="0 0 368 254" width="${N(w)}" style="display:block;overflow:visible">${draw[i](t)}</svg>`;
+})();
+</script>
+<script>
+(() => {
+  const CARDS = [
+    { app: "FocusPomo", idea: "The picture grows with the value", code: "1256177599", part: ["books"], show: g => g.go(g.s.goal < 38 ? 55 : 12) },
+    { app: "Nike Run Club", idea: "The number bounces and settles", code: "1180743761", part: ["number", "caption"], show: g => { const d = g.s.goal > 50 ? -4 : 4; [0, 650, 1300].forEach(t => setTimeout(() => g.go(g.s.goal + d), t)); } },
+    { app: "Stoic", idea: "The scale moves, the marker stays", code: "1743457924", part: ["ruler"], show: g => { const d = g.s.goal > 32 ? -16 : 16; g.s.speed = d * 4; g.go(g.s.goal + d); } }];
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), list = document.getElementById("cards"), app = document.getElementById("app");
+  let on = -1, since = 0;
+  // The screen runs from this same file, so the page also works when it is opened from a disk.
+  app.srcdoc = document.getElementById("page").textContent.replaceAll("<\\/script", "</script");
+  const items = CARDS.map((c, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<button type="button" aria-pressed="false"><div class="pic" aria-hidden="true"></div><div><b>${c.app}</b><span>${c.idea}</span></div></button><a href="https://github.com/21ar/open-ui/blob/main/guides/references/${c.code}/DESIGN.md">Guide and recording<span hidden> of ${c.app}</span></a>`;
+    li.querySelector("a").setAttribute("aria-label", "Guide and recording of " + c.app); list.append(li); li.querySelector("button").onclick = () => pick(on === i ? -1 : i); return li; });
+  const draw = (i, t) => { items[i].querySelector(".pic").innerHTML = MECH(i, t, 368); };
+  function mark() { // the frame around the part of the screen that uses the idea
+    const d = app.contentDocument; let m = d.getElementById("mark"); if (!m) { m = d.createElement("div"); m.id = "mark"; m.style.cssText = "position:absolute;pointer-events:none;border:5px solid #F2559D;border-radius:18px"; d.body.append(m); }
+    m.hidden = on < 0; if (on < 0) return; const r = CARDS[on].part.map(x => d.getElementById(x).getBoundingClientRect()), p = 7, x = Math.min(...r.map(a => a.left)), y = Math.min(...r.map(a => a.top)), w = d.defaultView;
+    Object.assign(m.style, { left: x - p + w.scrollX + "px", top: y - p + w.scrollY + "px", width: Math.max(...r.map(a => a.right)) - x + 2 * p + "px", height: Math.max(...r.map(a => a.bottom)) - y + 2 * p + "px" }); }
+  function pick(i) { on = i; since = performance.now(); items.forEach((li, k) => { li.classList.toggle("on", k === i); li.querySelector("button").setAttribute("aria-pressed", k === i); draw(k, null); }); mark(); if (i < 0) return;
+    if (innerWidth <= 900) app.scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" }); CARDS[i].show(app.contentWindow.GOAL); if (!still.matches) requestAnimationFrame(play); }
+  function play(now) { if (on < 0) return; draw(on, Math.max(0, now - since) / 1000 % 2.6); requestAnimationFrame(play); }
+  items.forEach((_, i) => draw(i, null)); addEventListener("resize", () => { if (app.contentDocument) mark(); });
+  window.PLAY = { pick, app };
+})();
+</script>
+</body>
+</html>
