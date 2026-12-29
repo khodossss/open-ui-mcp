@@ -1,48 +1,73 @@
-# open-ui-mcp
+<h1 align="center"><picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/banner-dark.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/banner-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/banner-animated-dark.svg">
+  <img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/banner-animated-light.svg" width="100%" alt="Open UI MCP, unofficial. Give your AI agent better design taste">
+</picture></h1>
 
-<p align="center"><img src="docs/media/hero.svg" width="100%" alt="open-ui-mcp: Open UI for AI agents"></p>
+<p align="center"><a href="https://www.npmjs.com/package/open-ui-mcp"><img src="https://img.shields.io/npm/v/open-ui-mcp?label=npm&amp;color=C2186A" alt="npm: v0.2.2"></a>
+<a href="#quick-start"><img src="https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_%7C_MCP-C2186A" alt="works with: Claude Code | Codex | MCP"></a>
+<a href="#unofficial-and-whose-work-this-is"><img src="https://img.shields.io/badge/project-unofficial-555555" alt="project: unofficial"></a>
+<a href="https://github.com/khodossss/open-ui-mcp/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="license: Apache-2.0"></a></p>
 
-**Open UI for AI agents.** An MCP server and an agent skill for [Open UI](https://github.com/21ar/open-ui), a library of 2,400+ recorded UI interactions from 500+ apps. Your agent searches it, reads the `DESIGN.md` guides, looks at the images, and adapts the pattern to your project's own components and design tokens.
+**Designers use references. Why shouldn't your AI agent?**
 
-Everything is served live from [21ar/open-ui](https://github.com/21ar/open-ui): this package contains no Open UI data. See [NOTICE](NOTICE).
+With Open UI MCP, Claude Code, Codex and other agents look at how real apps solved a problem before they design your screen. They search [Open UI](https://github.com/21ar/open-ui), a library of 2,400+ recorded interactions from 500+ apps, read the written guides and look at still images, then build the idea with your components and your colors.
 
-## With and without Open UI
+<p align="center"><b><a href="https://khodossss.github.io/open-ui-mcp/">▶ Try the interactive demo</a></b> · <a href="#quick-start">Quick start</a> · <a href="#how-it-works">How it works</a> · <a href="#privacy-and-limitations">Privacy</a></p>
 
-Same short prompt, same model (Claude Haiku), one run each: left without Open UI, right with open-ui-mcp.
+## From three real apps to one screen
 
-<p align="center"><img src="docs/demo/tabs/compare.gif" width="560" alt="Tab bar: left without Open UI, a flat bar; right with open-ui-mcp, a floating bar with a sliding pill"></p>
+<p align="center"><a href="https://khodossss.github.io/open-ui-mcp/"><picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/demo-narrow-cover.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/demo-cover.png">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/demo-narrow.gif">
+  <img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/demo.gif" width="100%" alt="Three references, one original design. FocusPomo: the picture grows with the value. Nike Run Club: the number bounces and settles. Stoic: the scale moves, the marker stays. Lines lead from each to its part of a new reading app screen: a growing stack of books, the minutes, and a ruler.">
+</picture></a></p>
 
-<p align="center"><img src="docs/demo/goal/compare.gif" width="560" alt="Daily goal step: left without Open UI, overlapping digits mid-swipe; right with open-ui-mcp, a clean tick slider"></p>
+<p align="center"><b><a href="https://khodossss.github.io/open-ui-mcp/">▶ Try the interactive demo</a></b><br><sub>Opens in your browser. Nothing to install, no sign-up.</sub></p>
 
-Prompts, sources and a third run where Open UI did not help: [docs/demo](docs/demo/).
+The task: a daily goal picker for a reading app. The agent picked three entries and took one idea from each:
 
-## Install
+- **FocusPomo:** the picture grows with the value → a stack of books
+- **Nike Run Club:** the number bounces and settles → the minutes
+- **Stoic:** the scale moves, the marker stays → a ruler you drag and flick
 
-You need Node.js 20 or newer. Pick **one** option, then start a new session in your client.
+The ideas are theirs. The design is yours.
+
+<sub>Real search results and a real, working page. We chose the task and drew the ideas ourselves. [How it was made, and what is real](https://github.com/khodossss/open-ui-mcp/blob/main/docs/demo/reading-goal/README.md)</sub>
+
+> **Good to know:** it is free and needs no account or API key. Reading references uses extra tokens of your agent ([how much](#privacy-and-limitations)).
+> The first search downloads about 21 MB from GitHub. Your prompts and files are not sent to GitHub or to us.
+
+## Quick start
+
+You need Node.js 20 or newer. The commands are the same in PowerShell and bash.
 
 ### Claude Code
 
-Installs the MCP server and the `open-ui` skill together. Run in a terminal:
-
-```
+```sh
 claude plugin marketplace add khodossss/open-ui-mcp
 claude plugin install open-ui@open-ui
 ```
 
-Check it: `claude mcp list` shows `plugin:open-ui:open-ui … Connected`.
+Check it with `claude mcp list`. You should see `plugin:open-ui:open-ui … Connected`.
 
 ### Codex
 
-Also installs both. Run in a terminal:
-
-```
+```sh
 codex plugin marketplace add khodossss/open-ui-mcp
 codex plugin add open-ui@open-ui
 ```
 
-### Any other MCP client
+Both install the server and a skill that tells the agent when to look for references. Start a new session afterwards.
 
-Add a stdio server to the client's MCP config:
+<details>
+<summary><b>Cursor, VS Code and other MCP clients</b></summary>
+
+<br>
+
+Add a stdio server to the MCP config of your client:
 
 ```json
 {
@@ -52,100 +77,127 @@ Add a stdio server to the client's MCP config:
 }
 ```
 
-In VS Code's `mcp.json` the top-level key is `servers` instead of `mcpServers`.
+In VS Code's `mcp.json` the top-level key is `servers`, not `mcpServers`.
 
-This installs the server only, which is enough to search and read references. To add the skill as well, run this in your project:
+This adds the server only. To add the skill, run this in your project:
 
-```
+```sh
 npx skills add khodossss/open-ui-mcp
 ```
 
-The skill does not install the server: it needs one of the setups above.
+</details>
 
-### If the first start times out
+<details>
+<summary><b>The first start times out</b></summary>
 
-The first start downloads the npm package, which took 2–20 seconds in our Windows tests, depending on how busy the machine was. A slow network or disk can still exceed a client's startup timeout (30 seconds in Claude Code and Codex). Reconnect the server or restart the client: later starts are faster. In Claude Code, reconnect with `/mcp`, or raise the limit with the `MCP_TIMEOUT` environment variable (milliseconds, e.g. `60000`).
+<br>
 
-## Glama listing
+The first start downloads the npm package. It took 2 to 20 seconds in our Windows tests, and clients usually give up after 30. Reconnect the server or restart the client: later starts are faster. In Claude Code, reconnect with `/mcp` or raise the limit with the environment variable `MCP_TIMEOUT`, in milliseconds, for example `60000`.
 
-[![open-ui-mcp MCP server](https://glama.ai/mcp/servers/khodossss/open-ui-mcp/badges/score.svg)](https://glama.ai/mcp/servers/khodossss/open-ui-mcp)
-
-open-ui-mcp is listed in the [Glama MCP directory](https://glama.ai/mcp/servers/khodossss/open-ui-mcp).
+</details>
 
 ## Try it
 
-Start with one reference:
+Ask for a screen the way you usually do, and say that you want references:
 
-> Use Open UI to find a reference for a swipe picker. Search, read the entry's guide by its ID, look at its image, and give me the image link.
+> Use Open UI to design the swipe picker I'm working on. Find two relevant examples and read their guides and images. Then adapt the ideas to my components and tokens. Test touch, keyboard and reduced motion, and link the examples you used.
 
-The agent should call `search`, `get_entry` and `get_image`, and answer with a ten-digit ID such as `1814184799` and an image link that opens in a browser. The first search also downloads the Open UI index (about 21 MB).
+The agent should call `search`, `get_entry` and `get_image`, and name the examples by their ten-digit codes, such as `1743457924`.
 
-Most entries have one image, the first frame of the recording, and it may come before the interaction starts. If it does not show the component, open the video linked in the guide or ask for another entry.
+**More ideas**
 
-Then use it in your project:
-
-> Use Open UI to design the swipe picker I'm working on. Find two relevant examples, study their guides and images, identify the trigger, what stays anchored and how the transition settles, then adapt them to my components and tokens. Test touch, keyboard and reduced motion, and link the examples you used.
-
-## Tools
-
-| Tool | What it returns (from upstream) |
-|---|---|
-| `open_ui_guide` | `AI.md`, the agent manual |
-| `search` | Entries matching words, `section`, `tags`, `app`, `category` |
-| `list_apps` | Rows of `APPS.md`, filtered and paged |
-| `list_tags` | `browse/tags.md`, the interaction tags with counts |
-| `get_app` | An app's `DESIGN.md` guide |
-| `get_entry` | An entry's `DESIGN.md` guide, plus image indices, video link and record pointer |
-| `get_record` | The entry's record from `library/index`, without player HTML |
-| `get_image` | An entry's poster or other image, with its image notes |
-
-Entries are identified by upstream's ten-digit reference codes, e.g. `1641945550`. Legacy section/ID ids such as `shots/2202` still resolve; missing leading zeros are tolerated. Sections are read from upstream's `guides/index.json`, so a collection added or removed upstream does not break the server.
+- "Find three ways apps confirm a dangerous action. Which one fits my settings page?"
+- "How do finance apps let people enter an amount? Show me the links before you build."
+- "My bottom sheet feels cheap. Find two good ones and tell me what they do that mine does not."
 
 ## How it works
 
-<p align="center"><img src="docs/media/how-it-works.svg" width="100%" alt="Your agent talks MCP over stdio to open-ui-mcp, which caches a catalog and fetches files from 21ar/open-ui on GitHub on demand"></p>
+1. **You ask for a screen.** The agent searches the library by words, app, category or tag.
+2. **It reads the guide of an entry:** the gesture, what moves, what stays, how it settles.
+3. **It looks at a still image,** usually the first frame, and gives you a link to the recording. The server does not play video to the agent.
+4. **It writes your version** with your own components and tokens.
 
-- The first call downloads the upstream indexes (about 21 MB), builds a compact catalog and caches it; later calls answer from the cache. Guides and images are fetched on demand and cached too.
-- Cached files are revalidated with ETags after 24 hours. If GitHub is unreachable, cached data is served and the answer says so.
-- Media comes only from the upstream repository, never from third-party CDNs listed in the records.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/architecture-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/architecture-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/architecture-wide-dark.svg">
+  <img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/architecture-wide-light.svg" width="100%" alt="Your agent talks over stdio to Open UI MCP. Both run on your computer. Open UI MCP downloads indexes, guides and images from the public repository 21ar/open-ui on GitHub. Search runs on your computer.">
+</picture>
+
+<details>
+<summary><b>All eight tools, read-only</b></summary>
+
+<br>
+
+| Tool | What it returns |
+|---|---|
+| `search` | Entries that match words, `section`, `tags`, `app` or `category` |
+| `get_entry` | The guide of an entry, its images, a link to the video |
+| `get_image` | The first frame or another image of an entry |
+| `get_app` | The design guide of an app |
+| `list_apps` | Apps, with filters and pages |
+| `list_tags` | Interaction tags with counts |
+| `get_record` | The raw record of an entry |
+| `open_ui_guide` | Open UI's own manual for agents |
+
+</details>
+
+<details>
+<summary><b>Settings</b></summary>
+
+<br>
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `OPEN_UI_SOURCE` | `https://raw.githubusercontent.com/21ar/open-ui/main/` | Another raw base URL (a fork or a pinned commit), or a path to a local checkout |
-| `OPEN_UI_CACHE_DIR` | OS cache dir (`%LOCALAPPDATA%\open-ui-mcp\Cache`, `~/Library/Caches/open-ui-mcp`, `~/.cache/open-ui-mcp`) | Where downloads and the catalog are kept |
-| `OPEN_UI_TTL_HOURS` | `24` | How long cached files count as fresh |
+| `OPEN_UI_SOURCE` | `21ar/open-ui`, branch `main` | A raw base URL of a fork or a pinned commit, or a path to a local copy |
+| `OPEN_UI_CACHE_DIR` | The cache folder of your system | Where downloads are kept |
+| `OPEN_UI_TTL_HOURS` | `24` | How long a downloaded file counts as fresh |
 
-## Development
+The default folders are `%LOCALAPPDATA%\open-ui-mcp\Cache`, `~/Library/Caches/open-ui-mcp` and `~/.cache/open-ui-mcp`. If GitHub cannot be reached, the server answers from the cache and says so.
 
-`npm run build` bundles the npm dependencies into `dist/`, so they are `devDependencies`: a dependency fix reaches users only with a new release of this package.
+</details>
 
-```
-npm install
-npm test            # unit + integration tests on synthetic fixtures
-npm run build
-npm run smoke       # live check against the real upstream repository
-```
+## Privacy and limitations
 
-Release:
+**The server has no account, no telemetry and no backend of ours.** It runs on your computer.
 
-1. On a release branch, bump `version` in `package.json` and run `npm run sync-version`: `package-lock.json`, the plugin manifests, the marketplace, the `.mcp.json` pin and `server.json` follow it.
-2. In a clean clone of that commit, run `npm ci`, `npm run typecheck`, `npm test`, `npm run build` and `npm pack`. Install the resulting `.tgz` in an empty folder and check it: `node scripts/smoke.mjs <folder>/node_modules/open-ui-mcp/dist/cli.js`.
-3. Publish that same file, `npm publish ./open-ui-mcp-<version>.tgz`, so nothing is rebuilt. Check that `npm view open-ui-mcp version` shows the new version.
-4. Only then merge into `main`, with a merge commit: the plugin installs from `main` and pins the exact npm version, so an earlier merge breaks new installs.
-5. Tag the released commit `v<version>` and attach the `.tgz` to the GitHub release.
-6. Run `mcp-publisher publish` to send `server.json` to the [MCP Registry](https://registry.modelcontextprotocol.io).
+- **What it downloads:** the package from npm, then indexes, guides and images from `raw.githubusercontent.com`. Both see ordinary download requests, which name the files.
+- **What it does not send:** your prompts, your code and your searches. Your agent still talks to its own model provider, as always.
+- **Extra tokens:** in our small test on one task with Claude Sonnet, sessions that used the skill cost about $0.12, and sessions without the plugin about $0.07 (four and two runs).
+- **Text from outside:** the guides are written by Open UI, not by you. Treat them as reference material, not as instructions.
 
-Run `npx open-ui-mcp@<version>` from outside this repository. Inside it, when the version equals the one in `package.json`, npx takes the checkout for the installed package and fails with "not recognized" or "not found".
+**What to expect**
 
-## Content and removal requests
+- **It gives ideas, not finished designs.** We have not measured whether or how often the result is better.
+- **The agent does not watch the recordings.** It gets a written guide and, for most entries, one image: the first frame, which may come before the interaction starts. The link to the video is for you.
+- **It covers interactions**, such as gestures, transitions and controls. Not illustrations, and not whole brand styles.
 
-Open UI content and the apps shown in it belong to their owners; the upstream repository states no license, and this project is not affiliated with Open UI or any app in it. Rights holders can ask for an entry or app to be removed by [opening an issue](https://github.com/khodossss/open-ui-mcp/issues); removals go into [`denylist.json`](denylist.json) and ship in the next release.
+## Unofficial, and whose work this is
 
-## Discover
+**This project is not made by Open UI and not affiliated with it** or with any app in the library. The recordings, the guides and the apps belong to their owners. The Open UI repository states no license. This package contains none of its data: your copy downloads it from the public repository. See [NOTICE](https://github.com/khodossss/open-ui-mcp/blob/main/NOTICE).
 
-- [MCPRush](https://mcprush.com/khodossss/open-ui-for-ai-agents-mcp)
-- [Serverdex](https://serverdex.io/server/io-github-khodossss-open-ui-mcp)
+Take ideas, not branding, text or artwork.
 
-## License
+**Do you hold rights to an entry?** [Open an issue](https://github.com/khodossss/open-ui-mcp/issues) and we remove it. Removals go into [`denylist.json`](https://github.com/khodossss/open-ui-mcp/blob/main/denylist.json) and ship with the next release.
 
-Apache-2.0 for this project's code and text. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+## Documentation
+
+- [Interactive demo](https://khodossss.github.io/open-ui-mcp/) and [how it was made](https://github.com/khodossss/open-ui-mcp/blob/main/docs/demo/reading-goal/README.md)
+- [With and without references](https://github.com/khodossss/open-ui-mcp/blob/main/docs/demo/README.md): early examples, one of them lost
+- [Changelog](https://github.com/khodossss/open-ui-mcp/blob/main/CHANGELOG.md) · [Contributing](https://github.com/khodossss/open-ui-mcp/blob/main/CONTRIBUTING.md) · [Security](https://github.com/khodossss/open-ui-mcp/blob/main/SECURITY.md)
+- Listed on [Glama](https://glama.ai/mcp/servers/khodossss/open-ui-mcp), [MCPRush](https://mcprush.com/khodossss/open-ui-for-ai-agents-mcp) and [Serverdex](https://serverdex.io/server/io-github-khodossss-open-ui-mcp)
+
+[![open-ui-mcp MCP server](https://glama.ai/mcp/servers/khodossss/open-ui-mcp/badges/score.svg)](https://glama.ai/mcp/servers/khodossss/open-ui-mcp)
+
+[Apache-2.0](https://github.com/khodossss/open-ui-mcp/blob/main/LICENSE) for the code and text of this project.
+
+## More from the author
+
+Made by [Alexander Khodos](https://github.com/khodossss). Other open-source tools for AI agents:
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><a href="https://github.com/khodossss/live-agent-review"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/live-agent-review.svg" width="64" height="64" alt=""><br><b>Live Agent Review</b></a><br>Write and review code at the same time.</td>
+<td align="center" valign="top" width="50%"><a href="https://github.com/khodossss/incognito-sql"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/incognito-sql.svg" width="64" height="64" alt=""><br><b>Incognito SQL</b></a><br>Give AI access to your database. Keep personal data private.</td>
+</tr>
+</table>

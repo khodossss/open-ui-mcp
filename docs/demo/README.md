@@ -1,6 +1,15 @@
-# With and without Open UI
+# With and without references
 
-Same short prompt, same model (Claude Haiku), one run per side. The only difference: the right-hand agent had the open-ui-mcp tools and followed the plugin's [`open-ui` skill](../../plugin/skills/open-ui/SKILL.md). Its tools ran through a small command-line bridge to the same server. Neither agent had web access, and neither checked its page in a browser. Each folder holds both pages as the agents wrote them, plus the recording.
+**These are three early examples, not a measurement.** One run per side cannot show how often references help. In two tasks the page with references came out better in our own view, in one it came out worse.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../img/with-without-narrow-dark.png">
+  <source media="(max-width: 600px)" srcset="../img/with-without-narrow-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="../img/with-without-wide-dark.png">
+  <img src="../img/with-without-wide-light.png" width="100%" alt="Two tasks, each without and with references. Daily goal: without references the card slides out from under its own number during a swipe, with references the number stays in place above a slider with marks. Tab bar: without references a flat bar, with references a floating bar with a highlighted tab.">
+</picture>
+
+The same short task and the same model (Claude Haiku), one run per side. The right-hand agent had the open-ui-mcp tools, a paragraph in its prompt that told it to use them, and the plugin's [`open-ui` skill](../../plugin/skills/open-ui/SKILL.md) to follow. Its tools ran through a small command-line bridge to the same server. Neither agent had web access, and neither checked its page in a browser. Each folder holds both pages as the agents wrote them, plus the recording.
 
 The recording plays one script on both pages: a slow drag, a fast flick, a short drag that should cancel and a drag back for the goal step; four tab taps for the tab bar; three taps for the favorites button. A white dot marks the pointer.
 

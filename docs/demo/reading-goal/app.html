@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily reading goal</title>
+<!--
+  A demo page for Open UI MCP. The reading app is invented.
+  Three ideas come from recordings of real apps, found with Open UI MCP 0.2.2:
+    1743457924  Stoic Slider                      the scale moves under a fixed marker, with inertia and a clean stop
+    1256177599  FocusPomo Stopwatch Slider        the picture grows together with the value
+    1180743761  Nike Run Club Difficult Slider    the number overshoots a little and settles, its caption follows
+  Code, colors and drawings are made for this page. Nothing is copied from the apps.
+-->
+<style>
+  /* The tokens of the app. The references bring behavior, not colors. */
+  :root {
+    --paper: #FAF4E6; --card: #FFFDF7; --ink: #22302A; --muted: #5F6B63; --line: #C9C6B4;
+    --accent: #1E6B52; --on-accent: #FFFDF7;
+    --book-1: #1E6B52; --book-2: #E2A43A; --book-3: #C55A3A; --book-4: #2F5D8A; --book-5: #8A5577;
+    --serif: Georgia, "Times New Roman", serif; --sans: system-ui, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 16px/1.4 var(--sans); }
+  main { max-width: 430px; min-height: 100%; margin: 0 auto; padding: 28px 24px 24px; display: flex; flex-direction: column; }
+  .step { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+  h1 { margin: 0; font: 700 30px/1.15 var(--serif); letter-spacing: -.01em; }
+  .stack { flex: 1; min-height: 240px; display: flex; align-items: flex-end; justify-content: center; }
+  .stack svg { width: 100%; height: 100%; max-height: 300px; display: block; }
+  .value { text-align: center; }
+  .number { display: inline-block; font-size: 84px; line-height: 1; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transform-origin: 50% 80%; }
+  .unit { font-size: 18px; color: var(--muted); margin-top: 2px; }
+  .caption { font: 700 21px/1.3 var(--serif); color: var(--accent); margin-top: 8px; min-height: 28px; }
+  .picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; margin: 18px 0 22px; }
+  .nudge { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: 600 24px/1 var(--sans); cursor: pointer; }
+  .nudge:active { background: var(--line); }
+  .nudge:disabled { opacity: .4; cursor: default; }
+  .ruler { position: relative; height: 84px; overflow: hidden; cursor: grab; touch-action: pan-y; border-radius: 12px; user-select: none; -webkit-user-select: none; }
+  .ruler.held { cursor: grabbing; }
+  .ruler svg { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+  .marker { position: absolute; left: 50%; top: 0; width: 6px; height: 50px; margin-left: -3px; border-radius: 3px; background: var(--accent); }
+  .save { width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent); font: 650 18px/1.2 var(--sans); cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="step">Step 2 of 3</p>
+  <h1>How long do you want to read each day?</h1>
+  <div class="stack" aria-hidden="true"><svg id="books" viewBox="0 0 340 260"></svg></div>
+  <div class="value" aria-hidden="true">
+    <div class="number" id="number">15</div>
+    <div class="unit">minutes a day</div>
+    <div class="caption" id="caption"></div>
+  </div>
+  <div class="picker">
+    <button class="nudge" id="less" type="button" aria-label="One minute less">&minus;</button>
+    <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Minutes a day" aria-valuemin="5" aria-valuemax="60"><svg id="scale" aria-hidden="true"></svg><div class="marker"></div></div>
+    <button class="nudge" id="more" type="button" aria-label="One minute more">+</button>
+  </div>
+  <button class="save" type="button">Set my goal</button>
+</main>
+<script>
+(() => {
+  const MIN = 5, MAX = 60, STEP = 13; // STEP: pixels for one minute
+  const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const caption = v => v < 10 ? "A page or two" : v < 20 ? "A chapter a day" : v < 35 ? "A proper sit-down" : "Lost in a book";
+  // pos: what the scale shows. goal: where it comes to rest. size: the scale of the number.
+  const s = { pos: 15, goal: 15, speed: 0, size: 1, sizeSpeed: 0, shown: null, held: null };
+
+  // From FocusPomo: the picture grows with the value. One book is five minutes; the top book is still growing.
+  const wide = [212, 188, 204, 172, 196, 164, 186, 158, 178, 150, 170, 144], lean = [0, 9, -6, 11, -9, 5, -11, 8, -4, 10, -8, 4];
+  function books(v) {
+    let y = 246, out = '<rect x="30" y="246" width="280" height="4" rx="2" fill="var(--line)"/>';
+    for (let i = 0; i < 12; i++) {
+      const k = clamp(v / 5 - i, 0, 1); if (!k) break;
+      const h = 19 * k, w = wide[i] * (.8 + .2 * k), x = 170 - w / 2 + lean[i]; y -= h;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, h - 1.5)}" rx="${Math.min(4, h / 2)}" fill="var(--book-${i % 5 + 1})"/>` + (k > .6 ? `<rect x="${x + 14}" y="${y + h * .26}" width="5" height="${h * .42}" fill="var(--paper)" opacity=".75"/><rect x="${x + w - 58}" y="${y + h * .36}" width="40" height="${h * .22}" rx="2" fill="var(--paper)" opacity=".55"/>` : "");
+    }
+    $("books").innerHTML = out;
+  }
+  // From Stoic: the scale moves, the marker does not.
+  function scale(pos) {
+    const w = $("ruler").clientWidth, c = w / 2, out = [];
+    for (let m = Math.max(MIN, Math.floor(pos - c / STEP)); m <= Math.min(MAX, Math.ceil(pos + c / STEP)); m++) {
+      const x = c + (m - pos) * STEP, big = m % 5 === 0;
+      out.push(`<rect x="${x - 1.25}" y="${big ? 10 : 18}" width="2.5" height="${big ? 34 : 18}" rx="1.25" fill="${big ? "var(--ink)" : "var(--line)"}"/>`);
+      if (big) out.push(`<text x="${x}" y="70" text-anchor="middle" font-size="15" font-weight="600" fill="var(--muted)">${m}</text>`);
+    }
+    $("scale").innerHTML = out.join("");
+  }
+  function draw() {
+    const v = clamp(Math.round(s.pos), MIN, MAX);
+    if (v !== s.shown) {
+      // From Nike Run Club: the number gets a push, overshoots and settles. The caption follows at once.
+      if (s.shown !== null && !still.matches) s.sizeSpeed = Math.min(s.sizeSpeed + 3, 4.6);
+      s.shown = v; $("number").textContent = v; $("caption").textContent = caption(v);
+      const r = $("ruler"); r.setAttribute("aria-valuenow", v); r.setAttribute("aria-valuetext", `${v} minutes. ${caption(v)}`);
+      $("less").disabled = v === MIN; $("more").disabled = v === MAX;
+    }
+    $("number").style.transform = `scale(${s.size.toFixed(4)})`; scale(s.pos); books(clamp(s.pos, MIN, MAX));
+  }
+  // One step of the motion, dt in seconds. Two springs: the scale stops without a bounce, the number bounces.
+  function step(dt) {
+    for (let left = dt; left > 1e-6; left -= .004) {
+      const h = Math.min(left, .004);
+      if (!s.held) { s.speed += (170 * (s.goal - s.pos) - 26 * s.speed) * h; s.pos += s.speed * h; }
+      s.sizeSpeed += (340 * (1 - s.size) - 14 * s.sizeSpeed) * h; s.size += s.sizeSpeed * h;
+    }
+    if (!s.held && Math.abs(s.goal - s.pos) < .002 && Math.abs(s.speed) < .02) { s.pos = s.goal; s.speed = 0; }
+    if (Math.abs(s.size - 1) < .0005 && Math.abs(s.sizeSpeed) < .01) { s.size = 1; s.sizeSpeed = 0; }
+    draw(); return s.held || s.pos !== s.goal || s.size !== 1;
+  }
+  let last = 0, asked = 0;
+  function tick(now) { asked = 0; const go = step(Math.min(.05, (now - last) / 1000)); last = now; if (go) wake(); }
+  function wake() { if (window.DEMO || asked) return; if (!last || performance.now() - last > 60) last = performance.now(); asked = requestAnimationFrame(tick); }
+  function go(v) { s.goal = clamp(Math.round(v), MIN, MAX); if (still.matches) { s.pos = s.goal; s.speed = 0; draw(); } else wake(); }
+
+  function grab(x, t) { s.held = { x, from: s.pos, start: s.goal, moved: 0, x1: x, t1: t, v: 0 }; s.speed = 0; $("ruler").classList.add("held"); }
+  function move(x, t) {
+    const h = s.held; if (!h) return; h.moved = Math.max(h.moved, Math.abs(x - h.x));
+    if (t > h.t1) h.v = .6 * h.v + .4 * (-(x - h.x1) / STEP) / ((t - h.t1) / 1000); h.x1 = x; h.t1 = t;
+    let p = h.from - (x - h.x) / STEP; if (p < MIN) p = MIN - (MIN - p) * .3; if (p > MAX) p = MAX + (p - MAX) * .3; // soft ends
+    s.pos = p; draw(); wake();
+  }
+  function drop(t, cancel) {
+    const h = s.held; if (!h) return; s.held = null; $("ruler").classList.remove("held");
+    if (cancel || h.moved < 4) return go(h.start); // a cancelled gesture or a touch that did not move keeps the old value
+    const v = t - h.t1 > 80 ? 0 : clamp(h.v, -90, 90); s.speed = still.matches ? 0 : v; go(s.pos + (still.matches ? 0 : v * .16)); // a quick flick travels on
+  }
+  const r = $("ruler");
+  r.addEventListener("pointerdown", e => { if (e.button) return; r.setPointerCapture(e.pointerId); grab(e.clientX, e.timeStamp); });
+  r.addEventListener("pointermove", e => move(e.clientX, e.timeStamp));
+  r.addEventListener("pointerup", e => drop(e.timeStamp)); r.addEventListener("pointercancel", e => drop(e.timeStamp, true));
+  r.addEventListener("keydown", e => {
+    if (e.key === "Escape") return drop(e.timeStamp, true);
+    const v = { ArrowRight: s.goal + 1, ArrowUp: s.goal + 1, ArrowLeft: s.goal - 1, ArrowDown: s.goal - 1, PageUp: s.goal + 5, PageDown: s.goal - 5, Home: MIN, End: MAX }[e.key];
+    if (v !== undefined) { e.preventDefault(); go(v); }
+  });
+  $("less").onclick = () => go(s.goal - 1); $("more").onclick = () => go(s.goal + 1);
+  addEventListener("resize", draw); draw();
+  window.GOAL = { s, step, draw, grab, move, drop, go };
+})();
+</script>
+</body>
+</html>
