@@ -12,7 +12,7 @@
 
 **Designers use references. Why shouldn't your AI agent?**
 
-With Open UI MCP, Claude Code, Codex and other agents look at how real apps solved a problem before they design your screen. They search [Open UI](https://github.com/21ar/open-ui), a library of 2,400+ recorded interactions from 500+ apps, read the written guides and look at still images, then build the idea with your components and your colors.
+With Open UI MCP, Claude Code, Codex and other agents look at how real apps solved a problem before they design your screen. They search [Open UI](https://github.com/21ar/open-ui), a collection of 2,400+ recorded interactions from 500+ apps, read the written guides and look at still images, then build the idea with your components and your colors.
 
 <p align="center"><b><a href="https://khodossss.github.io/open-ui-mcp/">▶ Try the interactive demo</a></b> · <a href="#quick-start">Quick start</a> · <a href="#how-it-works">How it works</a> · <a href="#privacy-and-limitations">Privacy</a></p>
 
@@ -100,7 +100,7 @@ The first start downloads the npm package. It took 2 to 20 seconds in our Window
 
 Ask for a screen the way you usually do, and say that you want references:
 
-> Use Open UI to design the swipe picker I'm working on. Find two relevant examples and read their guides and images. Then adapt the ideas to my components and tokens. Test touch, keyboard and reduced motion, and link the examples you used.
+> Use Open UI to design the swipe picker I'm working on. Find two relevant examples and read their guides and images. Then adapt the ideas to my own components. Check the result on a phone, without a mouse and with animations off. Name the two recordings you used.
 
 The agent should call `search`, `get_entry` and `get_image`, and name the examples by their ten-digit codes, such as `1743457924`.
 
