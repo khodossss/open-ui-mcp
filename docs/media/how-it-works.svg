@@ -89,7 +89,7 @@
   <g class="li">
     <circle cx="966" cy="170" r="4" fill="#22D3EE"/><text x="980" y="175">library indexes · ~21 MB</text>
     <circle cx="966" cy="204" r="4" fill="#22D3EE"/><text x="980" y="209">DESIGN.md guides</text>
-    <circle cx="966" cy="238" r="4" fill="#22D3EE"/><text x="980" y="243">records · Swift snippets</text>
+    <circle cx="966" cy="238" r="4" fill="#22D3EE"/><text x="980" y="243">records</text>
     <circle cx="966" cy="272" r="4" fill="#22D3EE"/><text x="980" y="277">posters · images</text>
   </g>
   <text x="960" y="330" class="s">2,400+ interactions · 500+ apps</text>

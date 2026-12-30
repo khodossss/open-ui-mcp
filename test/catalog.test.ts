@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CatalogStore, buildCatalog, cleanRecord, resolveKey, search, sectionsOf, suggest } from "../src/catalog.js";
+import { CatalogStore, buildCatalog, cleanRecord, resolveKey, search, sectionsOf, suggest, withoutRemoved } from "../src/catalog.js";
 import { Source, SourceError } from "../src/source.js";
 import type { Config } from "../src/config.js";
 
@@ -70,12 +70,32 @@ describe("buildCatalog", () => {
 });
 
 describe("cleanRecord", () => {
-  it("strips player HTML without touching the cached original", () => {
+  it("strips player HTML and the upstream prompt without touching the cached original", () => {
     const rec = read("library/index/shots.json")[0];
     const r = cleanRecord(rec);
     expect(r.fields["player.style"]).toBeUndefined();
-    expect(r.fields.Prompt).toBe("Build a carousel.");
+    expect(r.fields.Prompt).toBeUndefined();
     expect(rec.fields["player.style"]).toBeDefined();
+    expect(rec.fields.Prompt).toBe("Build a carousel.");
+  });
+  it("strips the link to the author's profile and the addresses of the video host, and keeps the author's name and the file paths", () => {
+    const rec = {
+      id: "1",
+      fields: { Title: "T", Handle: "Ann", "Handle link": "https://ann.example", "Poster URL": "https://cdn.example/p", "Video URL": "https://cdn.example/v" },
+      media: [{ url: "https://cdn.example/v.mp4", source_url: "https://cdn.example/p.png", file: "a/video.mp4", bytes: 5 }, null],
+    };
+    expect(cleanRecord(rec)).toEqual({ id: "1", fields: { Title: "T", Handle: "Ann" }, media: [{ file: "a/video.mp4", bytes: 5 }, null] });
+    expect(rec.media[0]).toHaveProperty("url");
+  });
+  it("strips links to the profiles of people and addresses of logos, and keeps what says whose work it is", () => {
+    const kept = {
+      "App Name": "Acme", "App Store Link": "https://store.example/acme", "Apple Design Awards Link": "https://awards.example",
+      Studio: "Glow", "Studio Link": "glow.example", "Case study": "glow.example/acme", "Product Link": "acme.example", "Website link": "acme.example",
+      Handle: "Ann", "Member 1": "Bo", "Member 10": "Cy",
+    };
+    const people = Object.fromEntries([1, 2, 10].map((n) => [`Member ${n} Link`, "https://www.linkedin.com/in/someone/"]));
+    const logos = { "App Logo": "{}", "Studio Icon": "{}", "Product Icon": "{}", Favicon: "{}" };
+    expect(cleanRecord({ fields: { ...kept, ...people, ...logos } }).fields).toEqual(kept);
   });
 });
 
@@ -92,6 +112,81 @@ describe("search", () => {
     expect(search(cat, { section: "Motion" }).results.map((e) => e.key)).toEqual(["2000000199"]);
     expect(search(cat, { app: "glow studio" }).total).toBe(2);
     expect(search(cat, { category: "entertainment" }).results.map((e) => e.key)).toEqual(["3000000100"]);
+  });
+  const made = (rows: { id: string; title: string; app?: string; tags?: string[]; desc?: string }[]) =>
+    buildCatalog(
+      { shots: rows.map((r) => ({ id: r.id, title: r.title, app: r.app ?? "X", Interaction: r.tags ?? [], fields: { "Short Description": r.desc ?? "" }, media: [] })) },
+      { apps: {}, entries: {}, images: {} },
+      { entries: [], apps: [] },
+    );
+  const ids = (c: ReturnType<typeof made>, query: string) => search(c, { query }).results.map((e) => e.id);
+
+  it("ranks a whole word above the start of a longer word, and that above the middle of one", () => {
+    const c = made([{ id: "1", title: "Retape" }, { id: "2", title: "Tapestry Header" }, { id: "3", title: "Double Tap Heart" }]);
+    expect(ids(c, "tap")).toEqual(["3", "2", "1"]);
+  });
+  it("treats a plural as the same word", () => {
+    const c = made([{ id: "1", title: "Tabletop" }, { id: "2", title: "Tabs" }]);
+    expect(ids(c, "tab")).toEqual(["2", "1"]);
+    expect(ids(made([{ id: "1", title: "Slider" }]), "sliders")).toEqual(["1"]);
+  });
+  it("ranks an entry with every word above one that repeats a single word", () => {
+    const c = made([
+      { id: "1", title: "Swipe Tooltip", app: "Swipe", tags: ["Swipe"], desc: "Swipe." },
+      { id: "2", title: "Row", desc: "Swipe a row to delete it." },
+    ]);
+    expect(ids(c, "swipe delete")).toEqual(["2", "1"]);
+    expect(search(c, { query: "swipe delete" })).toMatchObject({ total: 2, full: 1 });
+  });
+  it("ignores filler words, unless the query has nothing else", () => {
+    const c = made([{ id: "1", title: "Tooltip" }, { id: "2", title: "Swipe to Delete" }]);
+    expect(ids(c, "swipe to delete")).toEqual(["2"]);
+    expect(ids(c, "to")).toEqual(["2", "1"]);
+  });
+  it("finds an app whose name is a filler word", () => {
+    const c = made([{ id: "1", title: "Pace Ring", app: "On" }, { id: "2", title: "Lap Timer", app: "Run Club" }, { id: "3", title: "Card", app: "Z" }]);
+    expect(ids(c, "On running")).toEqual(["1"]);
+    expect(ids(c, "pace ring on")).toEqual(["1"]);
+    expect(ids(c, "on")).toEqual(["1"]);
+  });
+  it("puts an app named in full first, filler words included", () => {
+    const c = made([
+      { id: "1", title: "Find Friends Map" },
+      { id: "2", title: "Map Pin", app: "Find My" },
+      { id: "3", title: "Find Map Search", app: "My Map Find" },
+    ]);
+    expect(ids(c, "find my map")[0]).toBe("2");
+  });
+  it("does not take a filler word in the middle of a query for an app", () => {
+    const c = made([{ id: "1", title: "Swipe Row", app: "On" }, { id: "2", title: "Swipe the Card" }, { id: "3", title: "Pace Ring", app: "On" }]);
+    expect(ids(c, "swipe on card")).toEqual(["2", "1", "3"]);
+    expect(search(c, { query: "swipe on card" }).full).toBe(1);
+    const d = made([{ id: "1", title: "Swipe", app: "On", tags: ["Swipe"], desc: "Swipe." }, { id: "2", title: "Row", desc: "Swipe a card." }]);
+    expect(ids(d, "swipe on card")).toEqual(["2", "1"]);
+  });
+  it("counts two words that an entry writes as one", () => {
+    const c = made([{ id: "1", title: "Drop Shadow" }, { id: "2", title: "Dropdown Menu" }, { id: "3", title: "Pull Down" }]);
+    expect(search(c, { query: "drop down" })).toMatchObject({ total: 3, full: 1 });
+    expect(ids(c, "drop down")[0]).toBe("2");
+    expect(search(made([{ id: "1", title: "Tooltips" }]), { query: "tool tip" }).full).toBe(1);
+    expect(search(c, { query: "down drop" }).full).toBe(0);
+  });
+  it("weighs a title above a tag or an app name, and those above the description", () => {
+    const c = made([
+      { id: "1", title: "A", desc: "Has a wheel." },
+      { id: "2", title: "B", tags: ["Wheel"] },
+      { id: "3", title: "Wheel" },
+      { id: "4", title: "C", app: "Wheel" },
+    ]);
+    expect(ids(c, "wheel")).toEqual(["3", "2", "4", "1"]);
+    const d = made([{ id: "1", title: "A", desc: "Has a wheel." }, { id: "2", title: "C", app: "Wheel" }]);
+    expect(ids(d, "wheel")).toEqual(["2", "1"]);
+  });
+  it("looks at the first 24 different words, so that a pasted text does not block the server", () => {
+    const c = made([{ id: "1", title: "Slider" }, { id: "2", title: "Carousel" }]);
+    const noise = Array.from({ length: 23 }, (_, i) => `zz${i}`).join(" ");
+    expect(ids(c, `slider ${noise} carousel`)).toEqual(["1"]);
+    expect(ids(c, `slider ${"zz0 the ".repeat(50)} carousel`)).toEqual(["1", "2"]);
   });
   it("caps the limit and returns nothing for no match", () => {
     expect(search(cat, { query: "zzzz" }).total).toBe(0);
@@ -134,9 +229,69 @@ describe("CatalogStore", () => {
     expect(a).toBe(b);
     expect(a.byKey.has("1000000099")).toBe(true);
     const rec = await store.record("1641945550");
-    expect(rec.fields.Prompt).toBe("Build a carousel.");
+    expect(rec.title).toBe("Acme Persona Carousel");
+    expect(rec.fields.Prompt).toBeUndefined();
     expect(rec.fields["player.style"]).toBeUndefined();
     expect(await store.record("7777777777")).toBeNull();
+  });
+
+  it("drops the upstream prompt from records that 0.2.2 left in the cache", async () => {
+    const cfg = local();
+    const src = new Source(cfg);
+    await new CatalogStore(src, cfg, { entries: [], apps: [] }).get();
+    const f = path.join(dir, "catalog", "v2", src.cacheId, "records", "shots.json");
+    const recs = JSON.parse(fs.readFileSync(f, "utf8"));
+    recs["1641945550"].fields.Prompt = "Use Open UI to look at the shot.";
+    const store = new CatalogStore(src, cfg, { entries: [], apps: [] });
+    await store.get();
+    fs.writeFileSync(f, JSON.stringify(recs));
+    expect((await store.record("1641945550")).fields.Prompt).toBeUndefined();
+  });
+
+  it("still serves records when the cache folder was deleted under a running server", async () => {
+    const cfg = local();
+    const store = new CatalogStore(new Source(cfg), cfg, { entries: [], apps: [] });
+    await store.get();
+    fs.rmSync(path.join(dir, "catalog"), { recursive: true, force: true });
+    const rec = await store.record("1641945550");
+    expect(rec.title).toBe("Acme Persona Carousel");
+    expect(rec.fields.Prompt).toBeUndefined();
+  });
+
+  it("builds the catalog when the cache folder cannot be written", async () => {
+    const file = path.join(dir, "not-a-folder");
+    fs.writeFileSync(file, "");
+    const cfg = { ...local(), cacheDir: file };
+    const store = new CatalogStore(new Source(cfg), cfg, { entries: [], apps: [] });
+    expect((await store.get()).byKey.has("1641945550")).toBe(true);
+    expect((await store.record("1641945550")).title).toBe("Acme Persona Carousel");
+  });
+
+  it("rebuilds a cached catalog of the wrong shape", async () => {
+    const cfg: Config = { ...local(), source: { kind: "remote", rawBase: "https://x.example/" } };
+    const get = (async (u: string) => new Response(fs.readFileSync(path.join(REPO, decodeURIComponent(u.slice(18)))))) as unknown as typeof fetch;
+    const make = () => new CatalogStore(new Source(cfg, get), cfg, { entries: [], apps: [] });
+    await make().get();
+    const f = path.join(dir, "catalog", "v2", new Source(cfg).cacheId, "catalog.json");
+    for (const bad of [{ builtAt: Date.now() }, null, []]) {
+      fs.writeFileSync(f, JSON.stringify(bad));
+      expect((await make().get()).byKey.has("1641945550")).toBe(true);
+    }
+  });
+
+  it("finds a record that the cached records miss, because the catalog is newer than they are", async () => {
+    const cfg = local();
+    const src = new Source(cfg);
+    const store = new CatalogStore(src, cfg, { entries: [], apps: [] });
+    await store.get();
+    const f = path.join(dir, "catalog", "v2", src.cacheId, "records", "shots.json");
+    for (const old of [{ "1000000016": { title: "Old" } }, {}, [], 5]) {
+      fs.writeFileSync(f, JSON.stringify(old));
+      const s = new CatalogStore(src, cfg, { entries: [], apps: [] });
+      await s.get();
+      fs.writeFileSync(f, JSON.stringify(old));
+      expect((await s.record("1641945550")).title).toBe("Acme Persona Carousel");
+    }
   });
 
   it("skips a section whose index upstream no longer has", async () => {
@@ -144,9 +299,9 @@ describe("CatalogStore", () => {
     const real = new Source(cfg);
     const src = {
       cacheId: "gone",
-      text: async (p: string) => {
+      json: async (p: string) => {
         if (p === "library/index/motion.json") throw new SourceError("Not found in Open UI: motion.json", true);
-        return real.text(p);
+        return real.json(p);
       },
     } as unknown as Source;
     const c = await new CatalogStore(src, cfg, { entries: [], apps: [] }).get();
@@ -158,11 +313,86 @@ describe("CatalogStore", () => {
     const cfg = local();
     const src = {
       cacheId: "down",
-      text: async () => {
+      json: async () => {
         throw new SourceError("Cannot reach Open UI at x: timeout");
       },
     } as unknown as Source;
     await expect(new CatalogStore(src, cfg, { entries: [], apps: [] }).get()).rejects.toThrow(/Cannot reach/);
+  });
+});
+
+describe("denylist", () => {
+  let dir: string;
+  beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), "openui-deny-"))));
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const none = { entries: [], apps: [] };
+  let online = true;
+  const store = (d: { entries: string[]; apps: string[] }, ttlMs = 60_000) => {
+    const cfg: Config = { source: { kind: "remote", rawBase: "https://x.example/" }, links: { rawBase: "r/", blobBase: "b/" }, cacheDir: dir, ttlMs };
+    const get = (async (u: string) => {
+      if (!online) return new Response("", { status: 403 });
+      const f = path.join(REPO, decodeURIComponent(u.slice("https://x.example/".length)));
+      return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response("", { status: 404 });
+    }) as unknown as typeof fetch;
+    return new CatalogStore(new Source(cfg, get, []), cfg, d);
+  };
+  beforeEach(() => (online = true));
+
+  it("applies to a catalog that is still fresh on disk", async () => {
+    expect((await store(none).get()).byKey.has("1641945550")).toBe(true);
+    const later = store({ entries: ["shots/2202"], apps: ["Glow Studio"] });
+    const c = await later.get();
+    expect(c.byKey.has("1641945550")).toBe(false);
+    expect(c.byLegacy.has("shots/2202")).toBe(false);
+    expect(c.entries.some((e) => e.app === "Glow Studio")).toBe(false);
+    expect(await later.record("1641945550")).toBeNull();
+    expect((await store({ entries: [], apps: ["acme health"] }).get()).apps).toEqual({ "Atlas Bank": expect.any(String) });
+  });
+  it("applies to the catalog on disk that answers when upstream is gone", async () => {
+    await store(none).get();
+    fs.rmSync(path.join(dir, "files"), { recursive: true });
+    online = false;
+    const c = await store({ entries: ["1641945550"], apps: [] }, 0).get();
+    expect(c.stale).toBe(true);
+    expect(c.byKey.has("1641945550")).toBe(false);
+  });
+  it("lifts a removal at once when the list no longer has it", async () => {
+    await store({ entries: ["1641945550"], apps: [] }).get();
+    expect((await store(none).get()).byKey.has("1641945550")).toBe(true);
+  });
+  it("knows a removed entry by its code and by its old number", async () => {
+    const c = await store({ entries: ["shots/2202"], apps: [] }).get();
+    expect([...c.removed].sort()).toEqual(["1641945550", "shots/2202"]);
+  });
+  it("forgives spaces, capitals and leading zeros in the list", async () => {
+    for (const written of [" 1000000016 ", "shots/16", "Shots/0016", "shots/00016 "]) {
+      const c = await store({ entries: [written], apps: [] }).get();
+      expect(c.byKey.has("1000000016"), written).toBe(false);
+      expect(c.byKey.has("1641945550"), written).toBe(true);
+      expect(c.removed.has("1000000016") && c.removed.has("shots/0016"), written).toBe(true);
+    }
+    expect((await store({ entries: [], apps: [" acme HEALTH "] }).get()).entries.some((e) => e.app === "Acme Health")).toBe(false);
+    expect((await store({ entries: ["", " "], apps: [""] }).get()).entries).toHaveLength(6);
+  });
+});
+
+describe("withoutRemoved", () => {
+  const md = [
+    "# Acme", "", "Intro.", "",
+    "- [Shots 1641945550](b/guides/references/1641945550/DESIGN.md) · Swiping pages.",
+    "- [Shots 1000000016](b/guides/references/1000000016/DESIGN.md) · Tapping Next.",
+    "", "## Patterns", "",
+    "### [Persona](b/guides/references/1641945550/DESIGN.md)", "", "Text of the removed entry.", "",
+    "### [Onboarding](b/guides/references/1000000016/DESIGN.md)", "", "Text that stays.", "",
+    "## Checks", "", "- by-app/Acme/shots/2202-acme/video.mp4", "- by-app/Acme/shots/22021-other/video.mp4",
+  ].join("\n");
+  it("cuts the lines and the sections of removed entries, and nothing else", () => {
+    const out = withoutRemoved(md, new Set(["1641945550", "shots/2202"]));
+    expect(out).not.toMatch(/1641945550|Swiping|Persona|removed entry|2202-acme/);
+    for (const kept of ["# Acme", "Intro.", "Tapping Next.", "## Patterns", "Onboarding", "Text that stays.", "## Checks", "22021-other"]) expect(out).toContain(kept);
+  });
+  it("returns the text as it is when nothing is removed", () => {
+    expect(withoutRemoved(md, new Set())).toBe(md);
   });
 });
 
@@ -180,7 +410,7 @@ describe("CatalogStore with stale upstream data", () => {
   const fake = (stale: boolean) =>
     ({
       cacheId: "test",
-      text: async (p: string) => ({ data: fs.readFileSync(path.join(REPO, p), "utf8"), stale }),
+      json: async (p: string) => ({ data: read(p), stale }),
     }) as unknown as Source;
 
   it("does not persist a catalog built from stale data, so the next process retries upstream", async () => {
@@ -194,7 +424,7 @@ describe("CatalogStore with stale upstream data", () => {
     let stale = true;
     const src = {
       cacheId: "test",
-      text: async (p: string) => ({ data: fs.readFileSync(path.join(REPO, p), "utf8"), stale }),
+      json: async (p: string) => ({ data: read(p), stale }),
     } as unknown as Source;
     const store = new CatalogStore(src, cfg(), { entries: [], apps: [] });
     expect((await store.get()).stale).toBe(true);
@@ -209,7 +439,7 @@ describe("CatalogStore with stale upstream data", () => {
 
   it("serves a catalog cached on disk by this version, keyed by reference code", async () => {
     await new CatalogStore(fake(false), cfg(), { entries: [], apps: [] }).get();
-    const broken = { cacheId: "test", text: async () => Promise.reject(new Error("must not fetch")) } as unknown as Source;
+    const broken = { cacheId: "test", json: async () => Promise.reject(new Error("must not fetch")) } as unknown as Source;
     const c = await new CatalogStore(broken, cfg(), { entries: [], apps: [] }).get();
     expect(c.byLegacy.get("shots/2202")!.key).toBe("1641945550");
     expect(c.sections).toEqual(["shots", "motion", "appsites", "apps"]);

@@ -15,7 +15,7 @@ Fixes go into the newest version. Older versions are not supported.
 
 ## What to watch
 
-**The guides, records and images come from [21ar/open-ui](https://github.com/21ar/open-ui), which we do not control.** The server passes them to your agent. Text in them could try to instruct the agent. The skill and the server cannot prevent this fully:
+**The guides, records and images come from [21ar/open-ui](https://github.com/21ar/open-ui), which we do not control.** The server passes them to your agent, marks guides, records and image notes as reference material, and leaves the `Prompt` field out of records. Text in them could still try to instruct the agent. The skill and the server cannot prevent this fully:
 
 - keep the usual permission prompts of your agent on;
 - review the code it writes, as you would without references;

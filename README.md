@@ -5,7 +5,7 @@
   <img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/banner-animated-light.svg" width="100%" alt="Open UI MCP, unofficial. Give your AI agent better design taste">
 </picture></h1>
 
-<p align="center"><a href="https://www.npmjs.com/package/open-ui-mcp"><img src="https://img.shields.io/npm/v/open-ui-mcp?label=npm&amp;color=C2186A" alt="npm: v0.2.2"></a>
+<p align="center"><a href="https://www.npmjs.com/package/open-ui-mcp"><img src="https://img.shields.io/npm/v/open-ui-mcp?label=npm&amp;color=C2186A" alt="npm version"></a>
 <a href="#quick-start"><img src="https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_%7C_MCP-C2186A" alt="works with: Claude Code | Codex | MCP"></a>
 <a href="#unofficial-and-whose-work-this-is"><img src="https://img.shields.io/badge/project-unofficial-555555" alt="project: unofficial"></a>
 <a href="https://github.com/khodossss/open-ui-mcp/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="license: Apache-2.0"></a></p>
@@ -38,7 +38,7 @@ The ideas are theirs. The design is yours.
 <sub>Real search results and a real, working page. We chose the task and drew the ideas ourselves. [How it was made, and what is real](https://github.com/khodossss/open-ui-mcp/blob/main/docs/demo/reading-goal/README.md)</sub>
 
 > **Good to know:** it is free and needs no account or API key. Reading references uses extra tokens of your agent ([how much](#privacy-and-limitations)).
-> The first search downloads about 21 MB from GitHub. Your prompts and files are not sent to GitHub or to us.
+> The first search downloads about 2.5 MB from GitHub and keeps about 32 MB on your disk. Your prompts and files are not sent to GitHub or to us.
 
 ## Quick start
 
@@ -61,6 +61,24 @@ codex plugin add open-ui@open-ui
 ```
 
 Both install the server and a skill that tells the agent when to look for references. Start a new session afterwards.
+
+<details>
+<summary><b>Update to a new version</b></summary>
+
+<br>
+
+```sh
+# Claude Code
+claude plugin marketplace update open-ui
+claude plugin update open-ui@open-ui
+
+# Codex
+codex plugin marketplace upgrade open-ui
+```
+
+Start a new session afterwards.
+
+</details>
 
 <details>
 <summary><b>Cursor, VS Code and other MCP clients</b></summary>
@@ -137,8 +155,8 @@ The agent should call `search`, `get_entry` and `get_image`, and name the exampl
 | `get_app` | The design guide of an app |
 | `list_apps` | Apps, with filters and pages |
 | `list_tags` | Interaction tags with counts |
-| `get_record` | The raw record of an entry |
-| `open_ui_guide` | Open UI's own manual for agents |
+| `get_record` | The metadata of an entry, without the `Prompt` field, player code, links to personal profiles and media host addresses |
+| `open_ui_guide` | This project's manual for agents, the same text as the skill |
 
 </details>
 
@@ -162,9 +180,11 @@ The default folders are `%LOCALAPPDATA%\open-ui-mcp\Cache`, `~/Library/Caches/op
 **The server has no account, no telemetry and no backend of ours.** It runs on your computer.
 
 - **What it downloads:** the package from npm, then indexes, guides and images from `raw.githubusercontent.com`. Both see ordinary download requests, which name the files.
-- **What it does not send:** your prompts, your code and your searches. Your agent still talks to its own model provider, as always.
-- **Extra tokens:** in our small test on one task with Claude Sonnet, sessions that used the skill cost about $0.12, and sessions without the plugin about $0.07 (four and two runs).
-- **Text from outside:** the guides are written by Open UI, not by you. Treat them as reference material, not as instructions.
+- **What it keeps:** the downloads, in a cache folder on your computer (the path is under Settings). The cache has no size limit and does not delete anything by itself. To clear it, close your MCP client and delete the folder. The next search downloads what it needs again.
+- **What it does not send:** your prompts, your code and your searches.
+- **What your model provider gets:** your agent sends it what the tools return, as always. That includes the texts and images from Open UI that the agent opens.
+- **Extra tokens:** in our small test on one task with Claude Sonnet, before the skill was rewritten in 0.2.3, sessions that used the skill cost about $0.12, and sessions without the plugin about $0.07 (four and two runs).
+- **Text from outside:** the guides are written by Open UI, not by you. The server marks them as reference material, not as instructions.
 
 **What to expect**
 
@@ -174,11 +194,11 @@ The default folders are `%LOCALAPPDATA%\open-ui-mcp\Cache`, `~/Library/Caches/op
 
 ## Unofficial, and whose work this is
 
-**This project is not made by Open UI and not affiliated with it** or with any app in the library. The recordings, the guides and the apps belong to their owners. The Open UI repository states no license. This package contains none of its data: your copy downloads it from the public repository. See [NOTICE](https://github.com/khodossss/open-ui-mcp/blob/main/NOTICE).
+**This project is not made by Open UI and not affiliated with it** or with any app in the library. The recordings, the guides and the apps belong to their owners. The Open UI repository has an MIT License. We do not know whether it covers the recordings, images and descriptions in the library. This package contains none of its data: your copy downloads it from the public repository. See [NOTICE](https://github.com/khodossss/open-ui-mcp/blob/main/NOTICE).
 
 Take ideas, not branding, text or artwork.
 
-**Do you hold rights to an entry?** [Open an issue](https://github.com/khodossss/open-ui-mcp/issues) and we remove it. Removals go into [`denylist.json`](https://github.com/khodossss/open-ui-mcp/blob/main/denylist.json) and ship with the next release.
+**Do you hold rights to an entry?** [Open an issue](https://github.com/khodossss/open-ui-mcp/issues).
 
 ## Documentation
 
@@ -198,6 +218,6 @@ Made by [Alexander Khodos](https://github.com/khodossss). Other open-source tool
 <table>
 <tr>
 <td align="center" valign="top" width="50%"><a href="https://github.com/khodossss/live-agent-review"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/live-agent-review.svg" width="64" height="64" alt=""><br><b>Live Agent Review</b></a><br>Write and review code at the same time.</td>
-<td align="center" valign="top" width="50%"><a href="https://github.com/khodossss/incognito-sql"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/incognito-sql.svg" width="64" height="64" alt=""><br><b>Incognito SQL</b></a><br>Give AI access to your database. Keep personal data private.</td>
+<td align="center" valign="top" width="50%"><a href="https://github.com/khodossss/incognito-sql"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/incognito-sql.svg" width="64" height="64" alt=""><br><b>Incognito SQL</b></a><br>Give AI access to your database. Choose what it can see.</td>
 </tr>
 </table>
