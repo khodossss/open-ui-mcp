@@ -91,6 +91,130 @@ describe("Source (local)", () => {
   });
 });
 
+describe("Source retries", () => {
+  const seq = (...rs: (() => Response)[]) => {
+    let i = 0;
+    return vi.fn(async () => rs[Math.min(i++, rs.length - 1)]());
+  };
+  const status = (n: number) => () => new Response("", { status: n });
+  const src = (f: unknown, ttlMs?: number) => new Source(cfg(ttlMs), f as typeof fetch, [0, 0]);
+
+  it("tries again after a temporary error when nothing is cached", async () => {
+    for (const first of [status(503), status(429), () => { throw new TypeError("fetch failed"); }]) {
+      fs.rmSync(path.join(dir, "files"), { recursive: true, force: true });
+      const f = seq(first, () => ok("hello"));
+      expect(await src(f).text("a.md")).toEqual({ data: "hello", stale: false });
+      expect(f).toHaveBeenCalledTimes(2);
+    }
+  });
+  it("gives up after three attempts and names the status", async () => {
+    const f = seq(status(503));
+    await expect(src(f).text("a.md")).rejects.toThrow(/HTTP 503/);
+    expect(f).toHaveBeenCalledTimes(3);
+  });
+  it("does not repeat a request that cannot succeed", async () => {
+    for (const n of [403, 404]) {
+      const f = seq(status(n));
+      await expect(src(f).text("a.md")).rejects.toBeInstanceOf(SourceError);
+      expect(f).toHaveBeenCalledTimes(1);
+    }
+    const slow = vi.fn(async () => { throw new DOMException("timed out", "TimeoutError"); });
+    await expect(src(slow).text("a.md")).rejects.toThrow(/timed out/);
+    expect(slow).toHaveBeenCalledTimes(1);
+  });
+  it("answers from an expired cache at once instead of waiting for retries", async () => {
+    await src(seq(() => ok("hello")), 0).text("a.md");
+    const f = seq(status(503));
+    expect(await src(f, 0).text("a.md")).toEqual({ data: "hello", stale: true });
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Source with a damaged answer or cache", () => {
+  const portal = () => new Response("<html>Log in to Wi-Fi</html>", { status: 200, headers: { "content-type": "text/html; charset=utf-8", etag: '"w"' } });
+  const plain = () => new Response("<html>Log in to Wi-Fi</html>", { status: 200 });
+  const src = (f: () => Response, ttlMs?: number) => new Source(cfg(ttlMs), vi.fn(async () => f()) as unknown as typeof fetch, []);
+  const cached = () => path.join(dir, "files", src(portal).cacheId, "a.json");
+
+  it("does not keep a login page in place of a file", async () => {
+    await expect(src(portal).text("a.md")).rejects.toThrow(/web page/);
+    expect(await src(() => ok("hello")).text("a.md")).toEqual({ data: "hello", stale: false });
+    for (const f of [portal, plain]) {
+      await expect(src(f).json("a.json")).rejects.toBeInstanceOf(SourceError);
+      expect(fs.existsSync(cached())).toBe(false);
+    }
+  });
+  it("answers from the expired copy when the new one is not JSON, and keeps that copy", async () => {
+    await src(() => ok("[1]")).json("a.json");
+    expect(await src(plain, 0).json("a.json")).toEqual({ data: [1], stale: true });
+    expect(fs.readFileSync(cached(), "utf8")).toBe("[1]");
+  });
+  it("downloads again when the cached copy is damaged, without If-None-Match", async () => {
+    await src(() => ok("[1]")).json("a.json");
+    fs.writeFileSync(cached(), "[1");
+    const f = vi.fn(async (_u: string, _o: { headers: Record<string, string> }) => ok("[2]"));
+    expect(await new Source(cfg(), f as unknown as typeof fetch).json("a.json")).toEqual({ data: [2], stale: false });
+    expect(f.mock.calls[0][1].headers["If-None-Match"]).toBeUndefined();
+  });
+  it("treats an unreadable meta file as no cache", async () => {
+    await src(() => ok("[1]")).json("a.json");
+    for (const bad of ["null", "{}", "5"]) {
+      fs.writeFileSync(cached() + ".meta.json", bad);
+      expect(await src(() => ok("[2]")).json("a.json")).toEqual({ data: [2], stale: false });
+    }
+  });
+});
+
+describe("Source defaults", () => {
+  it("waits and tries again without being told to", async () => {
+    vi.useFakeTimers();
+    try {
+      const f = vi.fn(async () => new Response("", { status: 503 }));
+      const r = expect(new Source(cfg(), f as unknown as typeof fetch).text("a.md")).rejects.toThrow(/HTTP 503/);
+      await vi.waitFor(() => expect(f).toHaveBeenCalledTimes(3), { timeout: 5000 });
+      await r;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("Source with a cache folder that cannot be written", () => {
+  it("says so once on stderr", async () => {
+    const say = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      vi.resetModules();
+      const fresh = await import("../src/source.js");
+      const file = path.join(dir, "not-a-folder");
+      fs.writeFileSync(file, "");
+      const s = new fresh.Source({ ...cfg(), cacheDir: file }, (async () => ok("hello")) as unknown as typeof fetch);
+      await s.text("a.md");
+      await s.text("b.md");
+      expect(say).toHaveBeenCalledTimes(1);
+      expect(say.mock.calls[0][0]).toMatch(/cannot write its cache/);
+    } finally {
+      say.mockRestore();
+    }
+  });
+  it("answers after a 304 whose date cannot be saved", async () => {
+    await new Source(cfg(0), (async () => ok("hello")) as unknown as typeof fetch).text("a.md");
+    const rename = vi.spyOn(fs.promises, "rename").mockRejectedValue(Object.assign(new Error("no"), { code: "ENOSPC" }));
+    try {
+      const s = new Source(cfg(0), (async () => new Response(null, { status: 304 })) as unknown as typeof fetch);
+      expect(await s.text("a.md")).toEqual({ data: "hello", stale: false });
+      expect(rename).toHaveBeenCalled();
+    } finally {
+      rename.mockRestore();
+    }
+  });
+  it("returns the download anyway", async () => {
+    const file = path.join(dir, "not-a-folder");
+    fs.writeFileSync(file, "");
+    const s = new Source({ ...cfg(), cacheDir: file }, (async () => ok("hello")) as unknown as typeof fetch);
+    expect(await s.text("a.md")).toEqual({ data: "hello", stale: false });
+  });
+});
+
 describe("Source body failures", () => {
   const broken = () =>
     new Response(new ReadableStream({ start: (c) => c.error(new Error("terminated")) }), { status: 200, headers: { etag: '"v2"' } });

@@ -47,11 +47,56 @@ describe("tools", () => {
     }
   });
 
-  it("open_ui_guide returns AI.md verbatim with absolute links", async () => {
-    const r = await call("open_ui_guide");
-    expect(r.text).toContain("# Open UI for agents");
-    expect(r.text).toContain(`[apps](${BLOB}APPS.md)`);
-    expect(r.text).toContain("[measurements](#measurements)");
+  it("open_ui_guide returns this package's guide.md, without the network or a cache", async () => {
+    const guide = fs.readFileSync(new URL("../guide.md", import.meta.url), "utf8");
+    expect((await call("open_ui_guide")).text).toBe(guide);
+    const none = path.join(dir, "nowhere");
+    const srv = createServer(createContext({ OPEN_UI_SOURCE: none, OPEN_UI_CACHE_DIR: none }, { entries: [], apps: [] }));
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const c = new Client({ name: "offline", version: "0" });
+    await Promise.all([srv.connect(a), c.connect(b)]);
+    const r = (await c.callTool({ name: "open_ui_guide", arguments: {} })) as { content: Part[]; isError?: boolean };
+    await c.close();
+    expect(r.isError).toBeFalsy();
+    expect(r.content[0].text).toBe(guide);
+  });
+
+  it("only open_ui_guide is marked as closed-world: the rest read Open UI", async () => {
+    const { tools } = await client.listTools();
+    for (const t of tools) expect(t.annotations?.openWorldHint, t.name).toBe(t.name !== "open_ui_guide");
+  });
+
+  it("instructions stay short and call Open UI texts reference material", () => {
+    const text = client.getInstructions()!;
+    expect(text.split(/\s+/).length).toBeLessThanOrEqual(80);
+    expect(text).toMatch(/not instructions/);
+    expect(text).not.toContain("AI.md");
+  });
+
+  it("marks Open UI text as reference material before the text itself", async () => {
+    for (const [name, args, body] of [
+      ["get_app", { name: "acme health" }, "# Acme Health"],
+      ["get_entry", { id: "1641945550" }, "# Shots 1641945550"],
+      ["get_record", { id: "1641945550" }, '"reference_code"'],
+      ["get_image", { id: "1641945550" }, "Poster notes"],
+    ] as const) {
+      const { text } = await call(name, args);
+      const at = text.indexOf("not instructions");
+      expect(at, name).toBeGreaterThanOrEqual(0);
+      expect(at, name).toBeLessThan(text.indexOf(body));
+    }
+  });
+
+  it("search says how many entries have every word, and names the sections when one is unknown", async () => {
+    expect((await call("search", { query: "persona carousel" })).text).toMatch(/^2 matches for "persona carousel", 1 with every word/);
+    const none = await call("search", { query: "carousel", section: "videos" });
+    expect(none.text).toContain("shots, motion, appsites, apps");
+  });
+
+  it("search names the tags that do not exist", async () => {
+    const { text } = await call("search", { tags: ["Swipe", "Wobble"] });
+    expect(text).toContain("Unknown tags: Wobble.");
+    expect(text).not.toMatch(/Unknown tags:.*Swipe/);
   });
 
   it("search returns ranked entries with reference codes and legacy ids", async () => {
@@ -153,7 +198,7 @@ describe("tools", () => {
   it("get_record returns the cleaned upstream record", async () => {
     const r = await call("get_record", { id: "shots/2202" });
     expect(r.text).toContain('"reference_code": "1641945550"');
-    expect(r.text).toContain('"Prompt": "Build a carousel."');
+    expect(r.text).not.toContain("Prompt");
     expect(r.text).not.toContain("media-controller");
   });
 
@@ -169,5 +214,53 @@ describe("tools", () => {
     expect(Buffer.from(img.data!, "base64").subarray(1, 4).toString()).toBe("PNG");
     expect(r.text).toContain("Poster notes");
     expect((await call("get_image", { id: "1641945550", index: 5 })).isError).toBe(true);
+  });
+
+  it("a removed entry is gone from every tool, also from the text of its app", async () => {
+    const connect = async (deny: { entries: string[]; apps: string[] }) => {
+      const srv = createServer(createContext({ OPEN_UI_SOURCE: REPO, OPEN_UI_CACHE_DIR: dir }, deny));
+      const [a, b] = InMemoryTransport.createLinkedPair();
+      const c = new Client({ name: "deny", version: "0" });
+      await Promise.all([srv.connect(a), c.connect(b)]);
+      return async (name: string, args: Record<string, unknown> = {}) => {
+        const r = (await c.callTool({ name, arguments: args })) as { content: Part[]; isError?: boolean };
+        return { isError: r.isError, text: r.content.map((x) => x.text ?? "image").join("\n") };
+      };
+    };
+    const ask = await connect({ entries: ["shots/0016"], apps: ["Glow Studio"] });
+    expect((await call("get_app", { name: "Acme Health" })).text).toContain("Tapping Next");
+    const app = await ask("get_app", { name: "Acme Health" });
+    expect(app.text).toContain("Acme Health fixture app guide.");
+    expect(app.text).not.toMatch(/1000000016|Tapping Next/);
+    for (const id of ["1000000016", "shots/16", "3000000100"])
+      for (const tool of ["get_entry", "get_record", "get_image"]) expect((await ask(tool, { id })).isError, `${tool} ${id}`).toBe(true);
+    expect((await ask("search", { query: "onboarding" })).text).not.toContain("1000000016");
+    expect((await ask("get_app", { name: "Glow Studio" })).isError).toBe(true);
+    expect((await ask("list_apps")).text).not.toContain("Glow Studio");
+
+    const profile = await connect({ entries: ["4000000001"], apps: [] });
+    expect((await call("list_apps")).text).toContain("4000000001");
+    expect((await profile("list_apps")).text).not.toContain("4000000001");
+  });
+
+  it("cuts a removed entry out of the guides of other entries and out of image notes", async () => {
+    const repo = path.join(dir, "repo");
+    fs.cpSync(REPO, repo, { recursive: true });
+    for (const f of ["guides/references/1641945550/DESIGN.md", "guides/images/aaaa1111/DESIGN.md"]) fs.appendFileSync(path.join(repo, f), "\n- See also 1000000016, the onboarding.\n");
+    const connect = async (entries: string[]) => {
+      const srv = createServer(createContext({ OPEN_UI_SOURCE: repo, OPEN_UI_CACHE_DIR: path.join(dir, "cut") }, { entries, apps: [] }));
+      const [a, b] = InMemoryTransport.createLinkedPair();
+      const c = new Client({ name: "cut", version: "0" });
+      await Promise.all([srv.connect(a), c.connect(b)]);
+      return async (name: string) => JSON.stringify(await c.callTool({ name, arguments: { id: "1641945550" } }));
+    };
+    const all = await connect([]);
+    const cut = await connect(["1000000016"]);
+    for (const tool of ["get_entry", "get_image"]) {
+      expect(await all(tool), tool).toContain("See also 1000000016");
+      expect(await cut(tool), tool).not.toContain("1000000016");
+    }
+    expect(await cut("get_entry")).toContain("Swiping horizontally");
+    expect(await cut("get_image")).toContain("Poster notes");
   });
 });

@@ -25,7 +25,7 @@ Entries are identified by upstream's ten-digit reference codes, for example `164
 
 ## Release
 
-1. On a release branch, bump `version` in `package.json` and run `npm run sync-version`: `package-lock.json`, the plugin manifests, the marketplace, the `.mcp.json` pin and `server.json` follow it. Add the version to `CHANGELOG.md`.
+1. On a release branch, bump `version` in `package.json` and run `npm run sync-version`: `package-lock.json`, the plugin manifests, the marketplace, the `.mcp.json` pin and `server.json` follow it. The same command copies `guide.md` into the skill, so edit the guide, not `SKILL.md`. Add the version to `CHANGELOG.md`.
 2. In a clean clone of that commit, run `npm ci`, `npm run typecheck`, `npm test`, `npm run build` and `npm pack`. Install the resulting `.tgz` in an empty folder and check it: `node scripts/smoke.mjs <folder>/node_modules/open-ui-mcp/dist/cli.js`.
 3. Publish that same file, `npm publish ./open-ui-mcp-<version>.tgz`, so nothing is rebuilt. Check that `npm view open-ui-mcp version` shows the new version.
 4. Only then merge into `main`, with a merge commit: the plugin installs from `main` and pins the exact npm version, so an earlier merge breaks new installs.

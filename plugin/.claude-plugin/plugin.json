@@ -1,7 +1,8 @@
 {
   "name": "open-ui",
-  "version": "0.2.2",
-  "description": "Open UI for agents: search 2,400+ recorded UI interactions from 500+ apps (21ar/open-ui), read their DESIGN.md guides and frames, and adapt them to your project.",
+  "displayName": "Open UI MCP (unofficial)",
+  "version": "0.2.3",
+  "description": "Give your AI agent better design taste. Unofficial plugin for Open UI: search 2,400+ recorded UI interactions from 500+ apps, read their guides and frames, then build your own.",
   "author": {
     "name": "khodossss",
     "url": "https://github.com/khodossss"
@@ -20,5 +21,6 @@
       "raw.githubusercontent.com",
       "registry.npmjs.org"
     ]
-  }
+  },
+  "icon": "./assets/icon.png"
 }

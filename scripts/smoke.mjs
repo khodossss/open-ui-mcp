@@ -29,10 +29,16 @@ async function step(name, args, check) {
 }
 
 const s = await step("search", { query: "swipe carousel picker" }, (_r, t) => /\*\*\d{10}\*\* \(shots\/\d+\)/.test(t));
-const first = /\*\*(\d{10})\*\*/.exec(s.txt)[1];
+const first = /\*\*(\d{10})\*\*/.exec(s.txt)?.[1];
+if (!first) {
+  await client.close();
+  fs.rmSync(cache, { recursive: true, force: true });
+  console.log("search returned no entries, the other steps need one");
+  process.exit(1);
+}
 await step("get_entry", { id: first }, (_r, t) => t.includes("## Behavior") && t.includes(`get_record("${first}")`));
 await step("get_image", { id: first }, (r) => r.content.some((c) => c.type === "image"));
-await step("get_record", { id: first }, (_r, t) => t.includes(`"reference_code": "${first}"`));
+await step("get_record", { id: first }, (_r, t) => t.includes(`"reference_code": "${first}"`) && !t.includes('"Prompt"'));
 await step("get_entry", { id: "shots/2202" }, (_r, t) => t.includes("Reference code: 1641945550"));
 await step("get_entry", { id: "1641945550" }, (_r, t) => t.includes("Bevel Personality Picker"));
 for (const section of ["motion", "appsites", "apps"]) {
@@ -43,7 +49,7 @@ for (const section of ["motion", "appsites", "apps"]) {
 await step("get_app", { name: "bevel" }, (_r, t) => t.includes("# Bevel"));
 await step("list_apps", { category: "Finance", limit: 5 }, (_r, t) => /of \d+ apps/.test(t) && t.includes("| Reference |"));
 await step("list_tags", {}, (_r, t) => t.includes("# Interaction tags"));
-await step("open_ui_guide", {}, (_r, t) => t.includes("# Open UI for agents"));
+await step("open_ui_guide", {}, (_r, t) => t.startsWith("# Using recorded app interactions as references"));
 
 await client.close();
 fs.rmSync(cache, { recursive: true, force: true });

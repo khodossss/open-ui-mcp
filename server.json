@@ -1,18 +1,28 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.khodossss/open-ui-mcp",
-  "title": "Open UI for AI agents",
-  "description": "Search 2,400+ recorded UI interactions from Open UI and read their design guides and images.",
+  "title": "Open UI MCP (unofficial)",
+  "description": "Unofficial. Give your AI agent better design taste: search 2,400+ recorded UI interactions.",
+  "websiteUrl": "https://khodossss.github.io/open-ui-mcp/",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/plugin/assets/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/khodossss/open-ui-mcp",
     "source": "github"
   },
-  "version": "0.2.2",
+  "version": "0.2.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "open-ui-mcp",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "transport": {
         "type": "stdio"
       },

@@ -1,4 +1,5 @@
-// Writes package.json's version into package-lock.json, the plugin manifests, the marketplace, the .mcp.json pin and server.json.
+// Writes package.json's version into package-lock.json, the plugin manifests, the marketplace, the .mcp.json pin and server.json,
+// and guide.md into the body of the skill.
 import fs from "node:fs";
 
 const root = new URL("../", import.meta.url);
@@ -21,4 +22,7 @@ const server = read("server.json");
 server.version = version;
 server.packages = server.packages.map((x) => (x.identifier === "open-ui-mcp" ? { ...x, version } : x));
 write("server.json", server);
+const skill = new URL("plugin/skills/open-ui/SKILL.md", root);
+const [frontmatter] = /^---\n[\s\S]*?\n---\n/.exec(fs.readFileSync(skill, "utf8"));
+fs.writeFileSync(skill, `${frontmatter}\n${fs.readFileSync(new URL("guide.md", root), "utf8")}`);
 console.log(`synced ${version}`);

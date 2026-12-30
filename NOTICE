@@ -15,19 +15,23 @@ Open UI content
 
 This project contains no Open UI data or media. At runtime the server downloads
 files from the public repository https://github.com/21ar/open-ui (indexes,
-DESIGN.md guides, records, images and Swift snippets) and passes them to the
-agent as they are, with relative links made absolute.
+DESIGN.md guides, records and images) and passes them to the agent. Guides,
+records and image notes come with a note that they are reference material.
+Relative links are made absolute. Names of authors stay in records. Left out of
+records: the fields "Prompt", "Embed", "Embed Visible", "Shot Player" and
+"player.style", links to personal profiles ("Handle link", "Member N Link"), and
+the addresses of videos, images and logos at outside hosts.
 
 That content, and the apps, products and trademarks shown in it, belong to their
-respective owners. The upstream repository states no license; this project is not
-affiliated with or endorsed by Open UI or by any app shown in it.
+respective owners. The upstream repository has an MIT License. We do not know
+whether it covers the recordings, images and descriptions in the library. This
+project is not affiliated with or endorsed by Open UI or by any app shown in it.
 
-The skill text in plugin/skills/open-ui/SKILL.md is adapted from upstream AI.md.
+The manual in guide.md, which is also the text of the skill, is written for this
+project. Up to version 0.2.2 the skill was adapted from upstream AI.md.
 
 Removal requests
 ----------------
 
 If you hold rights to an entry or an app and want it removed from what this
 server returns, open an issue at https://github.com/khodossss/open-ui-mcp/issues.
-Removed entries and apps are listed in denylist.json and take effect in the next
-release.
