@@ -203,7 +203,7 @@ Take ideas, not branding, text or artwork.
 ## Documentation
 
 - [Interactive demo](https://khodossss.github.io/open-ui-mcp/) and [how it was made](https://github.com/khodossss/open-ui-mcp/blob/main/docs/demo/reading-goal/README.md)
-- [With and without references](https://github.com/khodossss/open-ui-mcp/blob/main/docs/demo/README.md): early examples, one of them lost
+- [With and without references](https://github.com/khodossss/open-ui-mcp/blob/main/docs/demo/README.md): three examples. In our own view, references helped in two and made one page worse
 - [Changelog](https://github.com/khodossss/open-ui-mcp/blob/main/CHANGELOG.md) · [Contributing](https://github.com/khodossss/open-ui-mcp/blob/main/CONTRIBUTING.md) · [Security](https://github.com/khodossss/open-ui-mcp/blob/main/SECURITY.md)
 - Listed on [Glama](https://glama.ai/mcp/servers/khodossss/open-ui-mcp), [MCPRush](https://mcprush.com/khodossss/open-ui-for-ai-agents-mcp) and [Serverdex](https://serverdex.io/server/io-github-khodossss-open-ui-mcp)
 
@@ -217,7 +217,8 @@ Made by [Alexander Khodos](https://github.com/khodossss). Other open-source tool
 
 <table>
 <tr>
-<td align="center" valign="top" width="50%"><a href="https://github.com/khodossss/live-agent-review"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/live-agent-review.svg" width="64" height="64" alt=""><br><b>Live Agent Review</b></a><br>Write and review code at the same time.</td>
-<td align="center" valign="top" width="50%"><a href="https://github.com/khodossss/incognito-sql"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/incognito-sql.svg" width="64" height="64" alt=""><br><b>Incognito SQL</b></a><br>Give AI access to your database. Choose what it can see.</td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/khodossss/live-agent-review"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/live-agent-review.svg" width="64" height="64" alt=""><br><b>Live Agent Review</b></a><br>Write and review code at the same time.</td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/khodossss/incognito-sql"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/incognito-sql.svg" width="64" height="64" alt=""><br><b>Incognito SQL</b></a><br>Give AI access to your database. Choose what it can see.</td>
+<td align="center" valign="top" width="33%"><a href="https://github.com/khodossss/ps5-remoteplay-mcp"><img src="https://raw.githubusercontent.com/khodossss/open-ui-mcp/main/docs/img/projects/ps5-remoteplay-mcp.svg" width="64" height="64" alt=""><br><b>PS5 Remote Play MCP</b></a><br>Give your AI agent a controller. Unofficial.</td>
 </tr>
 </table>
