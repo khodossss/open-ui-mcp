@@ -391,7 +391,7 @@ describe("CatalogStore", () => {
     up = true;
     fs.writeFileSync(f, JSON.stringify({ ...old, entries: [{ ...bare, long: "New." }, ...old.entries.slice(1)] })); // old in part
     expect(await make().get()).toMatchObject({ stale: false });
-    expect(JSON.parse(fs.readFileSync(f, "utf8")).entries[0].long).toEqual(expect.any(String));
+    expect(JSON.parse(fs.readFileSync(f, "utf8")).entries.map((e: { long?: string }) => typeof e.long)).not.toContain("undefined");
   });
 
   it("finds a record that the cached records miss, because the catalog is newer than they are", async () => {
