@@ -9,7 +9,7 @@
       "name": "open-ui",
       "source": "./plugin",
       "description": "Give your AI agent better design taste. Unofficial plugin for Open UI: search 2,400+ recorded UI interactions from 500+ apps, read their guides and frames, then build your own.",
-      "version": "0.2.3"
+      "version": "0.3.0"
     }
   ]
 }

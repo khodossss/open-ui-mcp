@@ -1,6 +1,6 @@
 {
   "name": "open-ui",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Give your AI agent better design taste. Unofficial plugin for Open UI: search 2,400+ recorded UI interactions from 500+ apps, read their guides and frames, then build your own.",
   "author": {
     "name": "khodossss",

@@ -1,6 +1,6 @@
 {
   "name": "open-ui-mcp",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "mcpName": "io.github.khodossss/open-ui-mcp",
   "description": "Give your AI agent better design taste. Unofficial MCP server and agent skill for Open UI: search 2,400+ recorded UI interactions.",
   "keywords": [
