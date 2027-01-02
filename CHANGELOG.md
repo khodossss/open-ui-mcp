@@ -2,6 +2,19 @@
 
 Only versions with a GitHub release are listed. Details and checksums are in the [releases](https://github.com/khodossss/open-ui-mcp/releases).
 
+## [0.3.0](https://github.com/khodossss/open-ui-mcp/releases/tag/v0.3.0) · 2027-01-02
+
+### Changed
+
+- `search` also reads the long descriptions, so it finds entries by words that are not in the title, the tags or the short description. When only the long description has a word, the answer quotes a sentence from it, cut at 200 characters.
+- `search` has a new ranking. Rare words count more, and entries with more of your words still come first. The exact title of an entry comes first. When you name an app, its entries come before others with as many of your words. A one-word name counts only at the start or the end of the query, and not when it is a common word. In a test with 1,049 titles as queries, and the titles hidden from search, the entry was among the first five results in 69% of cases, against 52% in 0.2.3. In a blind test with 80 queries written like real requests, 43 got better results, 25 got worse ones and 12 stayed the same. `hover card preview` and `expandable card details` are among the worse ones.
+- Forms of a word with `-s`, `-es`, `-ed` and `-ing` count as one word: `swipe` also finds swiping and swiped, and `stories` also finds story.
+- The first search after the update builds the catalog again. Without a network, search uses the old catalog until it can. The catalog on disk is about 1 MB larger, and the server uses more memory.
+
+### Added
+
+- `search` names the words that no entry has, so that the agent can try another name.
+
 ## [0.2.3](https://github.com/khodossss/open-ui-mcp/releases/tag/v0.2.3) · 2026-12-30
 
 ### Changed

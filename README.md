@@ -130,7 +130,7 @@ The agent should call `search`, `get_entry` and `get_image`, and name the exampl
 
 ## How it works
 
-1. **You ask for a screen.** The agent searches the library by words, app, category or tag.
+1. **You ask for a screen.** The agent searches the library by words, app, category or tag. If no entry has one of the words, the server names it.
 2. **It reads the guide of an entry:** the gesture, what moves, what stays, how it settles.
 3. **It looks at a still image,** usually the first frame, and gives you a link to the recording. The server does not play video to the agent.
 4. **It writes your version** with your own components and tokens.
@@ -149,7 +149,7 @@ The agent should call `search`, `get_entry` and `get_image`, and name the exampl
 
 | Tool | What it returns |
 |---|---|
-| `search` | Entries that match words, `section`, `tags`, `app` or `category` |
+| `search` | Entries that match words, `section`, `tags`, `app` or `category`, and the words that no entry has |
 | `get_entry` | The guide of an entry, its images, a link to the video |
 | `get_image` | The first frame or another image of an entry |
 | `get_app` | The design guide of an app |

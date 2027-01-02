@@ -93,6 +93,19 @@ describe("tools", () => {
     expect(none.text).toContain("shots, motion, appsites, apps");
   });
 
+  it("search names the words that no entry has, and still answers with the rest", async () => {
+    const some = await call("search", { query: "carousel zzundo" });
+    expect(some.text).toContain('No entry has "zzundo"');
+    expect(some.text).toContain("**1641945550**");
+    expect((await call("search", { query: "zzundo" })).text).toMatch(/^0 matches for "zzundo"\. No entry has "zzundo"/);
+    expect((await call("search", { query: "carousel" })).text).not.toContain("No entry has");
+  });
+
+  it("search quotes the long description for a word that nothing else in the result has", async () => {
+    expect((await call("search", { query: "haptic onboarding" })).text).toContain("carousel of metrics.\n  … A haptic tick confirms each step.");
+    expect((await call("search", { query: "onboarding" })).text).not.toContain("…");
+  });
+
   it("search names the tags that do not exist", async () => {
     const { text } = await call("search", { tags: ["Swipe", "Wobble"] });
     expect(text).toContain("Unknown tags: Wobble.");

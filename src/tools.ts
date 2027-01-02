@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { CatalogStore, namesRemoved, resolveKey, search, suggest, withoutRemoved, type Catalog, type CatalogEntry, type SearchOptions } from "./catalog.js";
+import { CatalogStore, namesRemoved, resolveKey, suggest, withoutRemoved, type Catalog, type CatalogEntry } from "./catalog.js";
 import type { Config } from "./config.js";
 import type { Denylist } from "./denylist.js";
 import { repoUrl, rewriteLinks } from "./links.js";
+import { excerpt, search, type SearchOptions } from "./search.js";
 import { Source, SourceError } from "./source.js";
 
 export interface Ctx {
@@ -76,8 +77,9 @@ export async function searchTool(
   o: SearchOptions,
 ): Promise<ToolResult> {
   const cat = await ctx.store.get();
-  const { total, full, results } = search(cat, o);
+  const { total, full, results, missing } = search(cat, o);
   const what = o.query ? ` for "${o.query}"` : "";
+  const absent = missing.length ? `No entry has ${missing.map((w) => `"${w}"`).join(", ")}: try another name for it.` : "";
   if (!total) {
     const known = new Set(cat.entries.flatMap((e) => e.tags.map((t) => t.toLowerCase())));
     const unknown = (o.tags ?? []).filter((t) => !known.has(t.toLowerCase()));
@@ -85,14 +87,15 @@ export async function searchTool(
       o.section && !cat.sections.includes(o.section.toLowerCase()) ? ` There is no section "${o.section}": use ${cat.sections.join(", ")}.` : "",
       unknown.length ? ` Unknown tags: ${unknown.join(", ")}.` : "",
     ].join("");
-    return text(`0 matches${what}.${why} Try fewer words, a tag from list_tags, or an app from list_apps.`, cat.stale);
+    return text(`0 matches${what}.${why}${absent && ` ${absent}`} Try fewer words, a tag from list_tags, or an app from list_apps.`, cat.stale);
   }
   const lines = results.map((e) => {
     const meta = [e.title, e.app, e.tags.slice(0, 8).join(", ")].filter(Boolean).join(" · ");
-    return `- **${e.key}**${e.key === e.legacy ? "" : ` (${e.legacy})`} · ${meta}${e.description ? `\n  ${e.description}` : ""}`;
+    const quote = excerpt(e, o.query ?? "");
+    return `- **${e.key}**${e.key === e.legacy ? "" : ` (${e.legacy})`} · ${meta}${e.description ? `\n  ${e.description}` : ""}${quote && `\n  … ${quote}`}`;
   });
   const every = full < total ? `, ${full} with every word` : "";
-  return text(`${total} matches${what}${every} (showing ${results.length})\n\n${lines.join("\n")}\n\nOpen one with get_entry(id).`, cat.stale);
+  return text(`${total} matches${what}${every} (showing ${results.length})${absent && `\n${absent}`}\n\n${lines.join("\n")}\n\nOpen one with get_entry(id).`, cat.stale);
 }
 
 export async function listApps(

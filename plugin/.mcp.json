@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "open-ui-mcp@0.2.3"
+        "open-ui-mcp@0.3.0"
       ]
     }
   }
