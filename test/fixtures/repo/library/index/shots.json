@@ -7,7 +7,7 @@
    "source_path":"/shots/acme-persona-carousel","reference_code":"1641945550"},
   {"section":"shots","id":"0016","cms_id":"a16","title":"Acme Onboarding","app":"Acme Health","Category":"Health & Fitness",
    "Interaction":["Onboarding","Tap","Slide"],"motion_tags":[],
-   "fields":{"ID":"0016","Short Description":"Step-by-step onboarding with a carousel of metrics."},
+   "fields":{"ID":"0016","Short Description":"Step-by-step onboarding with a carousel of metrics.", "Long Description": "The cards slide in. A haptic tick confirms each step."},
    "media":[{"url":"","file":"by-app/Acme Health/shots/0016-acme-onboarding/image-0.png"}],
    "source_path":"/shots/acme-onboarding","reference_code":"1000000016"},
   {"section":"shots","id":"0099","cms_id":"b99","title":"Blocked Carousel","app":"Atlas Bank","Category":"Finance",

@@ -34,11 +34,27 @@ const MAX_WORDS = 24;
 /** Names of apps and tags are looked for in this much of it. */
 const MAX_TEXT = 200;
 
-/** The part that the forms of a word share: "swip" for swipe, swipes, swiped and swiping. */
-function stem(w: string): string {
-  const cut = /^(.{3,}?)(ings?|ed|es|s)$/.exec(w)?.[1];
-  const s = cut && /[aeiouy]/.test(cut) && !(w.endsWith("eed") || w.endsWith("ss")) ? cut.replace(/([^aeiou])\1$/, "$1") : w;
-  return s.length > 3 ? s.replace(/([^aeiou])\1$/, "$1").replace(/e$/, "") : s;
+type Words = { has(w: string): boolean };
+
+/** They look like forms of "canva", "even" or "set", but name something else. */
+const NOT_FORMS = new Set("building canvas evening heading landing listing news rating setting".split(" "));
+
+/** "tap" or "swip": such a verb would double its last letter before -ed and -ing, so without that it has lost an e. */
+const SHORT = /^[^aeiou]+[aeiouy][^aeiouwxy]$/;
+
+/** The common name of forms whose base no entry has: "toggl~" for toggles and toggling. */
+const baseless = (w: string) => `${w.endsWith("e") && SHORT.test(w.slice(0, -1)) ? w : w.replace(/e$/, "").replace(/([^aeiou])\1$/, "$1")}~`;
+
+/** The base of a word, when an entry has that base: "swipe" for swipes, swiped and swiping, but not "tap" for taping. */
+function stem(w: string, known: Words): string {
+  const [, cut = "", end] = /^(.{3,}?)(ies|ied|(?<=[osxz]|[cs]h)es|(?<!s)s|(?<!e)ed|ing)$/.exec(w) ?? [];
+  if (!/[aeiouy]/.test(cut) || NOT_FORMS.has(w)) return w;
+  let bases = [`${cut}e`, cut, cut.replace(/(..)([^aeiou])\2$/, "$1$2")]; // the likelier first
+  if (end === "s") bases = [cut];
+  else if (end === "ies" || end === "ied") bases = [`${cut}y`, `${cut}ie`];
+  else if (end !== "es" && SHORT.test(cut)) bases = [`${cut}e`];
+  const base = bases.find((b) => known.has(b));
+  return base ? stem(base, known) : baseless(bases[0]);
 }
 
 // Ranking is BM25F: a word counts more when it is rare, when it stands in a weightier field, and when that field is short.
@@ -70,16 +86,18 @@ const indexes = new WeakMap<CatalogEntry[], Index>();
 
 /** Built in memory at the first search of a catalog, so nothing more has to be kept on disk in step with it. */
 function indexOf(entries: CatalogEntry[]): Index {
-  const known = indexes.get(entries);
-  if (known) return known;
+  const built = indexes.get(entries);
+  if (built) return built;
   const words: Index["words"] = new Map();
   const stems: Index["stems"] = new Map();
   const postings: Index["postings"] = [];
+  const texts = entries.map((e) => [[e.title], e.tags, [e.app], [e.description], [e.long]].map((f) => f.map(wordsOf)));
+  const known = new Set(texts.flat(3));
   const numbers = (list: string[]) =>
     list.map((w) => {
       let n = words.get(w);
       if (n === undefined) {
-        const s = stem(w);
+        const s = stem(w, known);
         n = stems.get(s);
         if (n === undefined) {
           stems.set(s, (n = postings.length));
@@ -98,14 +116,14 @@ function indexOf(entries: CatalogEntry[]): Index {
     if (at) at.push(i);
     else if (name) m.set(name, [i]);
   };
-  const split = entries.map((e, i) => {
-    const [title, app, ...tagNames] = [e.title, e.app, ...e.tags].map(wordsOf);
+  const split = texts.map((fields, i) => {
+    const [[title], tagNames, [app]] = fields;
     put(titles, title.join(" "), i);
     put(apps, app.join(" "), i);
     for (const t of tagNames) put(tags, t.join(" "), i);
     const tagWords = tagNames.flat();
     for (const t of new Set([...title, ...tagWords])) if (!app.includes(t)) elsewhere.set(t, (elsewhere.get(t) ?? 0) + 1);
-    return [title, tagWords, app, wordsOf(e.description), wordsOf(e.long)].map(numbers);
+    return fields.map((f) => numbers(f.flat()));
   });
   const weights = [TITLE, TAGS, APP, TEXT, TEXT];
   const average = weights.map((_, f) => split.reduce((n, fields) => n + fields[f].length, 0) / entries.length || 1);
@@ -167,7 +185,7 @@ export function search(cat: Catalog, o: SearchOptions): SearchResult {
       }
       // Two neighbouring words may be one in an entry: "drop down" in "Dropdown Menu".
       for (const w of [t, k ? tokens[k - 1] + t : "", t + (tokens[k + 1] ?? "")]) {
-        const s = index.stems.get(stem(w));
+        const s = index.stems.get(stem(w, index.words)) ?? index.stems.get(baseless(w));
         if (s !== undefined) like.set(s, 1);
       }
       const tf = new Map<number, number>();
@@ -218,12 +236,16 @@ export function search(cat: Catalog, o: SearchOptions): SearchResult {
 
 /** For a result found by words of the long description alone: its sentence with the most of them. */
 export function excerpt(e: CatalogEntry, query: string): string {
-  const shown = new Set(wordsOf([e.title, e.app, ...e.tags, e.description].join(" ")).map(stem));
-  const unseen = new Set(wordsOf(query).filter((w) => !FILLER.has(w)).map(stem).filter((s) => !shown.has(s)));
+  const above = wordsOf([e.title, e.app, ...e.tags, e.description].join(" "));
+  const asked = wordsOf(query).filter((w) => !FILLER.has(w));
+  const known = new Set([...above, ...asked, ...wordsOf(e.long)]);
+  const base = (w: string) => stem(w, known);
+  const shown = new Set(above.map(base));
+  const unseen = new Set(asked.map(base).filter((s) => !shown.has(s)));
   let best = "";
   let most = 0;
   for (const sentence of unseen.size ? e.long.split(/(?<=[.!?])\s+/) : []) {
-    const has = new Set(wordsOf(sentence).map(stem).filter((s) => unseen.has(s))).size;
+    const has = new Set(wordsOf(sentence).map(base).filter((s) => unseen.has(s))).size;
     if (has > most) [best, most] = [sentence, has];
   }
   return best.length > 200 ? `${best.slice(0, 199).trimEnd()}…` : best;

@@ -214,15 +214,13 @@ interface DiskCatalog {
   images: Record<string, string>;
 }
 
-const fromDisk = (d: DiskCatalog): Catalog => ({
-  entries: d.entries,
-  ...index(d.entries),
-  sections: d.sections,
-  apps: d.apps,
-  images: d.images,
-  removed: new Set(),
-  stale: d.stale,
-});
+/** 0.2.3 wrote entries without the long description. Such a catalog answers only when upstream does not. */
+const isOld = (d: DiskCatalog) => d.entries.some((e) => typeof e.long !== "string");
+
+const fromDisk = (d: DiskCatalog): Catalog => {
+  const entries = isOld(d) ? d.entries.map((e) => ({ ...e, long: e.long ?? "" })) : d.entries;
+  return { entries, ...index(entries), sections: d.sections, apps: d.apps, images: d.images, removed: new Set(), stale: d.stale };
+};
 
 const NOTHING_DENIED: Denylist = { entries: [], apps: [] };
 
@@ -284,7 +282,7 @@ export class CatalogStore {
     const file = path.join(this.dir, "catalog.json");
     const read = await readJson<DiskCatalog>(file);
     const disk = isCatalog(read) ? read : null;
-    if (!this.cat && disk && this.cfg.source.kind === "remote" && Date.now() - disk.builtAt < this.cfg.ttlMs) {
+    if (!this.cat && disk && this.cfg.source.kind === "remote" && !isOld(disk) && Date.now() - disk.builtAt < this.cfg.ttlMs) {
       return this.keep(fromDisk(disk), disk.builtAt);
     }
     try {
@@ -342,9 +340,9 @@ const byReference = (section: Section, recs: UpstreamRecord[]): Record<string, u
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** The cache is a file that anything may have changed, and 0.2.3 wrote it without `long`: one of another shape counts as none. */
+/** The cache is a file that anything may have changed: one of another shape counts as none. */
 const isCatalog = (d: DiskCatalog | null): d is DiskCatalog =>
-  isObject(d) && typeof d.builtAt === "number" && Array.isArray(d.entries) && d.entries.every((e) => typeof e?.long === "string") && Array.isArray(d.sections) && isObject(d.apps) && isObject(d.images);
+  isObject(d) && typeof d.builtAt === "number" && Array.isArray(d.entries) && d.entries.every(isObject) && Array.isArray(d.sections) && isObject(d.apps) && isObject(d.images);
 
 async function readJson<T>(file: string): Promise<T | null> {
   try {

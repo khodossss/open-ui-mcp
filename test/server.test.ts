@@ -101,6 +101,11 @@ describe("tools", () => {
     expect((await call("search", { query: "carousel" })).text).not.toContain("No entry has");
   });
 
+  it("search quotes the long description for a word that nothing else in the result has", async () => {
+    expect((await call("search", { query: "haptic onboarding" })).text).toContain("carousel of metrics.\n  … A haptic tick confirms each step.");
+    expect((await call("search", { query: "onboarding" })).text).not.toContain("…");
+  });
+
   it("search names the tags that do not exist", async () => {
     const { text } = await call("search", { tags: ["Swipe", "Wobble"] });
     expect(text).toContain("Unknown tags: Wobble.");
