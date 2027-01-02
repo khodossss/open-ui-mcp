@@ -61,7 +61,7 @@ export function createServer(ctx: t.Ctx): McpServer {
     "search",
     {
       description:
-        "Search Open UI entries by words in the title, tags, app and short description. Entries with more of the words come first, so 1-3 specific words work best. Filter by section, tags (all must match, e.g. Swipe, Carousel, Spring Physics), app or category. Returns reference codes for get_entry.",
+        "Search Open UI entries by words in the title, tags, app and descriptions. Entries with more of the words come first, so 1-3 specific words work best. Names words that no entry has. Filter by section, tags (all must match, e.g. Swipe, Carousel, Spring Physics), app or category. Returns reference codes for get_entry.",
       inputSchema: {
         query: z.string().optional().describe("Words to match, e.g. 'swipe carousel picker'"),
         section: z.string().optional().describe(`Collection, e.g. ${KNOWN_SECTIONS.join(", ")}`),

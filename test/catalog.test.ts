@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CatalogStore, buildCatalog, cleanRecord, resolveKey, search, sectionsOf, suggest, withoutRemoved } from "../src/catalog.js";
+import { CatalogStore, buildCatalog, cleanRecord, resolveKey, sectionsOf, suggest, withoutRemoved } from "../src/catalog.js";
+import { excerpt, search } from "../src/search.js";
 import { Source, SourceError } from "../src/source.js";
 import type { Config } from "../src/config.js";
 
@@ -113,9 +114,9 @@ describe("search", () => {
     expect(search(cat, { app: "glow studio" }).total).toBe(2);
     expect(search(cat, { category: "entertainment" }).results.map((e) => e.key)).toEqual(["3000000100"]);
   });
-  const made = (rows: { id: string; title: string; app?: string; tags?: string[]; desc?: string }[]) =>
+  const made = (rows: { id: string; title: string; app?: string; tags?: string[]; desc?: string; long?: string }[]) =>
     buildCatalog(
-      { shots: rows.map((r) => ({ id: r.id, title: r.title, app: r.app ?? "X", Interaction: r.tags ?? [], fields: { "Short Description": r.desc ?? "" }, media: [] })) },
+      { shots: rows.map((r) => ({ id: r.id, title: r.title, app: r.app ?? "X", Interaction: r.tags ?? [], fields: { "Short Description": r.desc ?? "", "Long Description": r.long ?? "" }, media: [] })) },
       { apps: {}, entries: {}, images: {} },
       { entries: [], apps: [] },
     );
@@ -145,7 +146,7 @@ describe("search", () => {
   });
   it("finds an app whose name is a filler word", () => {
     const c = made([{ id: "1", title: "Pace Ring", app: "On" }, { id: "2", title: "Lap Timer", app: "Run Club" }, { id: "3", title: "Card", app: "Z" }]);
-    expect(ids(c, "On running")).toEqual(["1"]);
+    expect(ids(c, "On running")).toEqual(["1", "2"]);
     expect(ids(c, "pace ring on")).toEqual(["1"]);
     expect(ids(c, "on")).toEqual(["1"]);
   });
@@ -170,6 +171,7 @@ describe("search", () => {
     expect(ids(c, "drop down")[0]).toBe("2");
     expect(search(made([{ id: "1", title: "Tooltips" }]), { query: "tool tip" }).full).toBe(1);
     expect(search(c, { query: "down drop" }).full).toBe(0);
+    expect(ids(c, "drop downs")[0]).toBe("2");
   });
   it("weighs a title above a tag or an app name, and those above the description", () => {
     const c = made([
@@ -187,6 +189,51 @@ describe("search", () => {
     const noise = Array.from({ length: 23 }, (_, i) => `zz${i}`).join(" ");
     expect(ids(c, `slider ${noise} carousel`)).toEqual(["1"]);
     expect(ids(c, `slider ${"zz0 the ".repeat(50)} carousel`)).toEqual(["1", "2"]);
+  });
+  it("finds words that only the long description has, below the same words in the title", () => {
+    const c = made([
+      { id: "1", title: "Row", long: "<p>A <b>haptic</b> tick confirms the drop.&nbsp;Then it settles.</p>" },
+      { id: "2", title: "Haptic Dial" },
+    ]);
+    expect(ids(c, "haptic")).toEqual(["2", "1"]);
+    expect(c.entries[0].long).toBe("A haptic tick confirms the drop. Then it settles.");
+  });
+  it("treats the forms of a word as one word, and leaves short words and -eed, -ss alone", () => {
+    const c = made([{ id: "1", title: "Swiping Cards" }]);
+    for (const q of ["swipe", "swiped", "swipes", "card"]) expect(search(c, { query: q }).full, q).toBe(1);
+    expect(search(made([{ id: "1", title: "Spring" }]), { query: "spr" }).full).toBe(1);
+    expect(ids(made([{ id: "1", title: "Speed" }, { id: "2", title: "Press" }, { id: "3", title: "Red" }]), "spending pres re").length).toBe(2);
+  });
+  it("ranks a rare word above a common one when entries have as many words", () => {
+    const common = Array.from({ length: 8 }, (_, i) => ({ id: `${i + 10}`, title: "Card" }));
+    expect(ids(made([...common, { id: "99", title: "Undo" }]), "card undo")[0]).toBe("99");
+  });
+  it("puts entries of a named app before others with as many words, but not before those with more", () => {
+    const c = made([
+      { id: "1", title: "Streak Lingo Bar", tags: ["Streak"], desc: "Lingo streak." },
+      { id: "2", title: "Flame", app: "Lingo", long: "A streak counter." },
+      { id: "3", title: "Home", app: "Lingo" },
+    ]);
+    expect(ids(c, "lingo streak")).toEqual(["2", "1", "3"]);
+  });
+  it("puts the entry whose title is the query first", () => {
+    const c = made([{ id: "1", title: "Card Swipe Card Swipe", tags: ["Card", "Swipe"], desc: "Card swipe." }, { id: "2", title: "Card Swipe" }]);
+    expect(ids(c, "card swipe")[0]).toBe("2");
+  });
+  it("names the words that no entry has, whatever the filters", () => {
+    const c = made([{ id: "1", title: "Toast" }]);
+    expect(search(c, { query: "undo toast" }).missing).toEqual(["undo"]);
+    expect(search(c, { query: "toast", app: "Other" })).toMatchObject({ total: 0, missing: [] });
+    expect(search(c, {}).missing).toEqual([]);
+  });
+  it("is not confused by words that objects have by themselves", () => {
+    expect(search(cat, { query: "constructor toString __proto__" }).total).toBe(0);
+  });
+  it("quotes the long description only when nothing shown has the word", () => {
+    const [e] = made([{ id: "1", title: "Row", desc: "Swipe a row.", long: "Swipe it. A haptic tick confirms. It settles." }]).entries;
+    expect(excerpt(e, "haptic row")).toBe("A haptic tick confirms.");
+    expect(excerpt(e, "swiping row")).toBe("");
+    expect(excerpt({ ...e, long: `Haptic ${"word ".repeat(100)}` }, "haptic").length).toBeLessThanOrEqual(200);
   });
   it("caps the limit and returns nothing for no match", () => {
     expect(search(cat, { query: "zzzz" }).total).toBe(0);
@@ -273,9 +320,11 @@ describe("CatalogStore", () => {
     const make = () => new CatalogStore(new Source(cfg, get), cfg, { entries: [], apps: [] });
     await make().get();
     const f = path.join(dir, "catalog", "v2", new Source(cfg).cacheId, "catalog.json");
-    for (const bad of [{ builtAt: Date.now() }, null, []]) {
+    const old = JSON.parse(fs.readFileSync(f, "utf8"));
+    for (const e of old.entries) delete e.long; // as 0.2.3 wrote it
+    for (const bad of [{ builtAt: Date.now() }, null, [], old]) {
       fs.writeFileSync(f, JSON.stringify(bad));
-      expect((await make().get()).byKey.has("1641945550")).toBe(true);
+      expect((await make().get()).byKey.get("1641945550")?.long).toEqual(expect.any(String));
     }
   });
 
