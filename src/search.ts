@@ -91,21 +91,10 @@ function indexOf(entries: CatalogEntry[]): Index {
   const words: Index["words"] = new Map();
   const stems: Index["stems"] = new Map();
   const postings: Index["postings"] = [];
-  const texts = entries.map((e) => [[e.title], e.tags, [e.app], [e.description], [e.long]].map((f) => f.map(wordsOf)));
-  const known = new Set(texts.flat(3));
   const numbers = (list: string[]) =>
     list.map((w) => {
-      let n = words.get(w);
-      if (n === undefined) {
-        const s = stem(w, known);
-        n = stems.get(s);
-        if (n === undefined) {
-          stems.set(s, (n = postings.length));
-          postings.push({ at: [], tf: [] });
-        }
-        words.set(w, n);
-      }
-      return n;
+      if (!words.has(w)) words.set(w, words.size);
+      return words.get(w)!;
     });
   const apps = new Map<string, number[]>();
   const tags = new Map<string, number[]>();
@@ -116,22 +105,30 @@ function indexOf(entries: CatalogEntry[]): Index {
     if (at) at.push(i);
     else if (name) m.set(name, [i]);
   };
-  const split = texts.map((fields, i) => {
-    const [[title], tagNames, [app]] = fields;
+  const split = entries.map((e, i) => {
+    const [title, app, ...tagNames] = [e.title, e.app, ...e.tags].map(wordsOf);
     put(titles, title.join(" "), i);
     put(apps, app.join(" "), i);
     for (const t of tagNames) put(tags, t.join(" "), i);
     const tagWords = tagNames.flat();
     for (const t of new Set([...title, ...tagWords])) if (!app.includes(t)) elsewhere.set(t, (elsewhere.get(t) ?? 0) + 1);
-    return fields.map((f) => numbers(f.flat()));
+    return [title, tagWords, app, wordsOf(e.description), wordsOf(e.long)].map(numbers);
   });
+  // Only now are all words known, and with them the bases.
+  const stemOf: number[] = [];
+  for (const w of words.keys()) {
+    const s = stem(w, words);
+    if (!stems.has(s)) stems.set(s, postings.push({ at: [], tf: [] }) - 1);
+    words.set(w, stems.get(s)!);
+    stemOf.push(stems.get(s)!);
+  }
   const weights = [TITLE, TAGS, APP, TEXT, TEXT];
   const average = weights.map((_, f) => split.reduce((n, fields) => n + fields[f].length, 0) / entries.length || 1);
   split.forEach((fields, i) =>
     fields.forEach((list, f) => {
       const add = weights[f] / (1 - B + (B * list.length) / average[f]);
-      for (const s of list) {
-        const { at, tf } = postings[s];
+      for (const w of list) {
+        const { at, tf } = postings[stemOf[w]];
         if (at[at.length - 1] === i) tf[tf.length - 1] += add;
         else {
           at.push(i);
