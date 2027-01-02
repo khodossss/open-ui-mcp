@@ -36,8 +36,10 @@ const MAX_TEXT = 200;
 
 type Words = { has(w: string): boolean };
 
-/** They look like forms of "canva", "even" or "set", but name something else. */
-const NOT_FORMS = new Set("building canvas evening heading landing listing news rating setting".split(" "));
+/** They look like forms of "book", "even" or "glass", but name something else: who asks for one does not want the other. */
+const NOT_FORMS = new Set(
+  "bearing boarding booking building canvas dating evening fasting glasses goods heading holdings incoming landing listing living marketing news rating savings setting shorts standings training winding".split(" "),
+);
 
 /** "tap" or "swip": such a verb would double its last letter before -ed and -ing, so without that it has lost an e. */
 const SHORT = /^[^aeiou]+[aeiouy][^aeiouwxy]$/;

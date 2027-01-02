@@ -205,7 +205,7 @@ describe("search", () => {
     expect(ids(made([{ id: "1", title: "Speed" }, { id: "2", title: "Press" }, { id: "3", title: "Red" }]), "spending pres re").length).toBe(2);
   });
   it("keeps words apart that only look like forms of each other", () => {
-    const pairs = "file fill, tape tap, plane plan, note not, role roll, pane pan, state stats, settings set, care car, paste past, evening even, news new, canvas canva, ad adding, rate rating, list listing, head heading, land landing, build building";
+    const pairs = "file fill, tape tap, plane plan, note not, role roll, pane pan, state stats, settings set, care car, paste past, evening even, news new, canvas canva, ad adding, rate rating, list listing, head heading, land landing, build building, set setting, book booking, train training, fast fasting, glass glasses, date dating, save savings, hold holdings, stand standings, market marketing, board boarding, income incoming, good goods, short shorts, live living, wind winding, bear bearing";
     for (const [one, other] of pairs.split(", ").map((p) => p.split(" "))) {
       const c = made([{ id: "1", title: one }, { id: "2", title: other }]);
       expect(ids(c, one)[0], one).toBe("1");
@@ -266,6 +266,7 @@ describe("search", () => {
     const [e] = made([{ id: "1", title: "Row", desc: "Swipe a row.", long: "Swipe it. A haptic tick confirms. It settles." }]).entries;
     expect(excerpt(e, "haptic row")).toBe("A haptic tick confirms.");
     expect(excerpt(e, "swiping row")).toBe("");
+    expect(excerpt(e, "confirmed row")).toBe("A haptic tick confirms.");
     expect(excerpt({ ...e, long: `Haptic ${"word ".repeat(100)}` }, "haptic").length).toBeLessThanOrEqual(200);
   });
   it("caps the limit and returns nothing for no match", () => {
@@ -368,7 +369,7 @@ describe("CatalogStore", () => {
       if (!up) throw new Error("offline");
       return new Response(fs.readFileSync(path.join(REPO, decodeURIComponent(u.slice(18)))));
     }) as unknown as typeof fetch;
-    const make = () => new CatalogStore(new Source(cfg, get), cfg, { entries: ["1000000099"], apps: [] });
+    const make = () => new CatalogStore(new Source(cfg, get, []), cfg, { entries: ["1000000099"], apps: [] });
     await make().get();
     const f = path.join(dir, "catalog", "v2", new Source(cfg).cacheId, "catalog.json");
     const old = JSON.parse(fs.readFileSync(f, "utf8"));
@@ -382,7 +383,13 @@ describe("CatalogStore", () => {
     expect(search(c, { query: "persona carousel" }).results[0].key).toBe("1641945550");
     expect(excerpt(c.byKey.get("1641945550")!, "haptic")).toBe("");
     expect(JSON.parse(fs.readFileSync(f, "utf8"))).toEqual(old);
+    const { long: _, ...bare } = c.byKey.get("1641945550")!;
+    for (const entries of [[{}], [{ ...bare, tags: undefined }], [{ ...bare, long: 5 }], [{ ...bare, title: null }]]) {
+      fs.writeFileSync(f, JSON.stringify({ ...old, entries }));
+      await expect(make().get()).rejects.toThrow(/Cannot reach/);
+    }
     up = true;
+    fs.writeFileSync(f, JSON.stringify({ ...old, entries: [{ ...bare, long: "New." }, ...old.entries.slice(1)] })); // old in part
     expect(await make().get()).toMatchObject({ stale: false });
     expect(JSON.parse(fs.readFileSync(f, "utf8")).entries[0].long).toEqual(expect.any(String));
   });

@@ -340,9 +340,13 @@ const byReference = (section: Section, recs: UpstreamRecord[]): Record<string, u
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** What search needs of a cached entry; 0.2.3 wrote it without `long`. */
+const isEntry = (e: unknown) =>
+  isObject(e) && typeof e.key === "string" && typeof e.title === "string" && Array.isArray(e.tags) && ["string", "undefined"].includes(typeof e.long);
+
 /** The cache is a file that anything may have changed: one of another shape counts as none. */
 const isCatalog = (d: DiskCatalog | null): d is DiskCatalog =>
-  isObject(d) && typeof d.builtAt === "number" && Array.isArray(d.entries) && d.entries.every(isObject) && Array.isArray(d.sections) && isObject(d.apps) && isObject(d.images);
+  isObject(d) && typeof d.builtAt === "number" && Array.isArray(d.entries) && d.entries.every(isEntry) && Array.isArray(d.sections) && isObject(d.apps) && isObject(d.images);
 
 async function readJson<T>(file: string): Promise<T | null> {
   try {
